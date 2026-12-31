@@ -1,19 +1,37 @@
 """Failure recovery: after any injected fault the final state must equal an undisturbed run."""
 import os
+import shutil
 import subprocess
 import sys
 
 import pytest
-from conftest import fingerprint
 
 from finguard.config import PROJECT_ROOT
 from finguard.orchestration.faults import POINTS, FaultInjector, SimulatedCrash, TransientError
 from finguard.orchestration.runner import Pipeline
 
+from conftest import fingerprint, make_settings
+
+DROPS = 3   # enough for late records, cross-batch duplicates and the customer snapshot change
+
+
+def first_drops(landed, root):
+    settings = make_settings(root)
+    for folder in sorted(landed.landing_dir.iterdir())[:DROPS]:
+        shutil.copytree(folder, settings.landing_dir / folder.name)
+    return settings
+
+
+@pytest.fixture
+def workspace(landed, tmp_path):
+    return first_drops(landed, tmp_path)
+
 
 @pytest.fixture(scope="module")
-def expected(processed):
-    return fingerprint(processed)
+def expected(landed, tmp_path_factory):
+    settings = first_drops(landed, tmp_path_factory.mktemp("undisturbed"))
+    Pipeline(settings).run_pending()
+    return fingerprint(settings)
 
 
 def test_second_run_changes_nothing(workspace, expected):
@@ -62,9 +80,10 @@ import sys; sys.path.insert(0, {str(PROJECT_ROOT / 'tests')!r})
 from conftest import make_settings
 from finguard.orchestration.runner import Pipeline
 from finguard.orchestration.faults import FaultInjector
-Pipeline(make_settings({str(workspace.data_dir)!r}), FaultInjector('gold.mid_transaction', 'kill', skip=2)).run_pending()
+Pipeline(make_settings({str(workspace.data_dir)!r}), FaultInjector('gold.mid_transaction', 'kill', skip=1)).run_pending()
 """
     env = {**os.environ, "PYTHONPATH": str(PROJECT_ROOT / "src")}
-    assert subprocess.run([sys.executable, "-c", code], env=env, capture_output=True).returncode == 137
+    child = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True)
+    assert child.returncode == 137, child.stderr[-1500:]
     Pipeline(workspace).run_pending()
     assert fingerprint(workspace) == expected

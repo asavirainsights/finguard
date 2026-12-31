@@ -7,6 +7,7 @@ import shutil
 import pytest
 
 from finguard.config import load_settings
+from finguard.experiments.common import fingerprint  # noqa: F401  (re-exported for the tests)
 from finguard.orchestration.runner import Pipeline
 from finguard.sources.landing import land_bank
 from finguard.storage.lake import scan_sql
@@ -88,16 +89,3 @@ def lake_query(settings, layer, table, query):
     con = scratch(settings)
     con.execute(f"CREATE VIEW t AS SELECT * FROM {scan_sql(pipeline.lake.files(settings.table_uri(layer, table)))}")
     return con.execute(query).fetchall()
-
-
-def fingerprint(settings) -> dict:
-    """Order-independent content summary of Silver and Gold, ignoring load timestamps."""
-    silver = lake_query(settings, "silver", "transactions",
-                        "SELECT count(*), sum(amount), md5(string_agg(transaction_id || amount || event_ts || status, ',' ORDER BY transaction_id)) FROM t")
-    pipeline = Pipeline(settings)
-    with pipeline.warehouse.connect(read_only=True) as con:
-        facts = con.execute("""SELECT count(*), sum(amount), md5(string_agg(concat_ws('|', transaction_key, customer_key, merchant_key, time_key,
-            location_key, payment_method_key, amount, batch_id), ',' ORDER BY transaction_key)) FROM fact_transactions""").fetchall()
-        dims = [con.execute(f"SELECT count(*), md5(string_agg(d::VARCHAR, ',' ORDER BY d::VARCHAR)) FROM {t} d").fetchall()
-                for t in ("dim_customer", "dim_merchant", "dim_payment_method", "dim_location", "dim_time")]
-    return {"silver": silver, "facts": facts, "dims": dims}

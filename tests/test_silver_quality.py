@@ -1,10 +1,11 @@
 import pandas as pd
 import pytest
-from conftest import lake_query
 
 from finguard.orchestration.runner import Pipeline
 from finguard.quality.checks import psi
 from finguard.sources.landing import DIRT_REJECT, DIRT_REPAIR
+
+from conftest import lake_query
 
 
 @pytest.fixture(scope="module")

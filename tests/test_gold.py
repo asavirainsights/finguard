@@ -1,11 +1,12 @@
 import shutil
 
 import pytest
-from conftest import fingerprint, make_settings
 
 from finguard.ml.data import FEATURES
 from finguard.orchestration.runner import Pipeline
 from finguard.transform import gold
+
+from conftest import fingerprint, make_settings
 
 
 @pytest.fixture(scope="module")

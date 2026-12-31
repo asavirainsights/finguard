@@ -2,11 +2,12 @@ import json
 
 import pandas as pd
 import pytest
-from conftest import lake_query
 
 from finguard.ingestion import bronze
 from finguard.orchestration.runner import Pipeline
 from finguard.storage.warehouse import scratch
+
+from conftest import lake_query
 
 
 def test_every_landed_record_reaches_bronze(processed):

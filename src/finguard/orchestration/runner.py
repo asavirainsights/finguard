@@ -117,7 +117,8 @@ class Pipeline:
 
     def _reconcile(self, con, run_id: int) -> bool:
         counts = self.ops.query("""SELECT sum(rows_landed) landed, sum(rows_bronze) bronze, sum(rows_silver) silver, sum(rows_quarantined) bad
-                                   FROM files WHERE source<>'customers' AND state IN ('BRONZE','SILVER','GOLD')""")[0]
+                                   FROM files WHERE source<>'customers' AND state NOT IN ('REJECTED','DUPLICATE_FILE')
+                                   AND rows_silver IS NOT NULL""")[0]
         files = self.lake.files(self.settings.table_uri("silver", "transactions"))
         s_rows, s_amount, s_ids = con.execute(f"SELECT count(*), sum(amount), count(DISTINCT transaction_id) FROM {scan_sql(files)}").fetchall()[0]
         f_rows, f_amount, f_ids = con.execute("SELECT count(*), sum(amount), count(DISTINCT transaction_key) FROM fact_transactions").fetchall()[0]
