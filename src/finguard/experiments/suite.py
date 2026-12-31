@@ -284,13 +284,12 @@ def e5_quality(settings: Settings) -> dict:
     results = {"scores": scores, "checks_synthetic_sources": checks, "injected_invalid_records": injected, "invalid_records_caught": caught,
                "valid_records_wrongly_rejected": wrong, "redelivered_copies": int(extra or 0), "copies_removed": dup_caught, "quarantine_reasons": reasons}
     names = ["completeness", "validity", "uniqueness", "timeliness", "schema", "distribution"]
-    rate = {(c["layer"], c["check_name"]): 100 * c["pass_rate"] for c in checks}
+    rate = {(c["layer"], c["check_name"]): 100 * (1 - c["pass_rate"]) for c in checks}
     fig, ax = plt.subplots(figsize=(8, 3.4))
     for i, (layer, color, label) in enumerate((("bronze", ORANGE, "Bronze (as delivered)"), ("silver", BLUE, "Silver (after rules)"))):
         ax.bar(np.arange(6) + (i - 0.5) * 0.36, [rate[(layer, k)] for k in names], 0.33, color=color, label=label)
-    low = min(rate.values())
     ax.set_xticks(range(6), names)
-    ax.set(title=f"Pass rate by quality dimension, synthetic sources (axis starts at {np.floor(low - 1):.0f}%)", ylabel="Percent", ylim=(np.floor(low - 1), 100.3))
+    ax.set(title="Failure rate by quality dimension, synthetic sources (lower is better)", ylabel="Percent failing", ylim=(0, None))
     ax.grid(axis="x", visible=False)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2)
     figure(fig, "e5_quality")

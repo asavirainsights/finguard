@@ -1,0 +1,158 @@
+{
+ "experiment": "e5",
+ "question": "How much does data quality improve from Bronze to Silver, and are injected errors caught?",
+ "method": "Known errors are injected into the synthetic feeds and recorded in a ground-truth file the pipeline never reads. Scores are weighted by rows.",
+ "configuration": {
+  "weights": {
+   "completeness": 0.25,
+   "validity": 0.25,
+   "uniqueness": 0.2,
+   "timeliness": 0.1,
+   "schema": 0.1,
+   "distribution": 0.1
+  },
+  "drops": 26
+ },
+ "results": {
+  "scores": [
+   {
+    "source": "banksim",
+    "layer": "bronze",
+    "score": 99.96761715996652,
+    "rows": 594643
+   },
+   {
+    "source": "banksim",
+    "layer": "silver",
+    "score": 99.96761715996652,
+    "rows": 594643
+   },
+   {
+    "source": "card_gateway",
+    "layer": "bronze",
+    "score": 99.40372708258245,
+    "rows": 349577
+   },
+   {
+    "source": "card_gateway",
+    "layer": "silver",
+    "score": 99.92663736612825,
+    "rows": 344942
+   },
+   {
+    "source": "core_banking",
+    "layer": "bronze",
+    "score": 99.47623874561997,
+    "rows": 129207
+   },
+   {
+    "source": "core_banking",
+    "layer": "silver",
+    "score": 99.84151991032053,
+    "rows": 127328
+   },
+   {
+    "source": "paysim",
+    "layer": "bronze",
+    "score": 99.84311000801581,
+    "rows": 635781
+   },
+   {
+    "source": "paysim",
+    "layer": "silver",
+    "score": 99.84311000801581,
+    "rows": 635781
+   }
+  ],
+  "checks_synthetic_sources": [
+   {
+    "layer": "bronze",
+    "check_name": "completeness",
+    "pass_rate": 0.9993175419395802
+   },
+   {
+    "layer": "bronze",
+    "check_name": "distribution",
+    "pass_rate": 0.9949499554590518
+   },
+   {
+    "layer": "bronze",
+    "check_name": "schema",
+    "pass_rate": 0.9861879260794012
+   },
+   {
+    "layer": "bronze",
+    "check_name": "timeliness",
+    "pass_rate": 0.9939149255631299
+   },
+   {
+    "layer": "bronze",
+    "check_name": "uniqueness",
+    "pass_rate": 0.9940077362652052
+   },
+   {
+    "layer": "bronze",
+    "check_name": "validity",
+    "pass_rate": 0.9923869636412245
+   },
+   {
+    "layer": "silver",
+    "check_name": "completeness",
+    "pass_rate": 0.9998581320007622
+   },
+   {
+    "layer": "silver",
+    "check_name": "distribution",
+    "pass_rate": 0.9949541985491979
+   },
+   {
+    "layer": "silver",
+    "check_name": "schema",
+    "pass_rate": 1.0
+   },
+   {
+    "layer": "silver",
+    "check_name": "timeliness",
+    "pass_rate": 0.9957693692167616
+   },
+   {
+    "layer": "silver",
+    "check_name": "uniqueness",
+    "pass_rate": 1.0
+   },
+   {
+    "layer": "silver",
+    "check_name": "validity",
+    "pass_rate": 1.0
+   }
+  ],
+  "injected_invalid_records": 3632,
+  "invalid_records_caught": 3632,
+  "valid_records_wrongly_rejected": 0,
+  "redelivered_copies": 2869,
+  "copies_removed": 2869,
+  "quarantine_reasons": {
+   "DUPLICATE_IN_BATCH": 1983,
+   "DUPLICATE_OF_EARLIER_BATCH": 886,
+   "INVALID_TIMESTAMP": 545,
+   "NEGATIVE_AMOUNT": 534,
+   "INVALID_AMOUNT": 525,
+   "FUTURE_TIMESTAMP": 520,
+   "UNKNOWN_TYPE": 517,
+   "MISSING_AMOUNT": 511,
+   "MISSING_CUSTOMER": 493
+  }
+ },
+ "limitations": [
+  "Error types were designed together with the rules, so perfect detection shows correct implementation, not detection of unknown error types.",
+  "Errors were injected into the synthetic sources only; the public datasets are already clean.",
+  "Quarantined records are removed, not corrected, so part of the improvement is exclusion."
+ ],
+ "recorded_at": "2026-12-31T19:50:26+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}
