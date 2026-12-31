@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> int:
     exp.add_argument("names", nargs="*", help="e1 ... e8 (default: all)")
     sub.add_parser("report", help="write docs/results.md from saved measurements")
     sub.add_parser("status", help="show pipeline state")
+    exp = sub.add_parser("export", help="write Gold as Parquet files for a cloud warehouse")
+    exp.add_argument("target", nargs="?", default=None, help="folder (default: data/export)")
     sub.add_parser("dashboard", help="start the Streamlit dashboard")
     args = parser.parse_args(argv)
     settings = load_settings()
@@ -58,8 +60,11 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "report":
         from finguard.reporting import write_results
         print(write_results(settings))
+    elif args.command == "export":
+        from finguard.storage.export import export_gold
+        print(json.dumps(export_gold(settings, args.target), indent=1))
     elif args.command == "dashboard":
-        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "dashboard" / "app.py")])
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "dashboard" / "app.py")], cwd=PROJECT_ROOT)
     return 0
 
 
