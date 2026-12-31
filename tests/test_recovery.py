@@ -45,7 +45,7 @@ def test_second_run_changes_nothing(workspace, expected):
     assert fingerprint(workspace) == expected
 
 
-@pytest.mark.parametrize("point", ["bronze.after_write", "silver.after_write", "gold.mid_transaction"])
+@pytest.mark.parametrize("point", ["bronze.after_write", "silver.after_write", "gold.mid_transaction", "gold.after_commit"])
 def test_transient_errors_are_retried(workspace, expected, point):
     faults = FaultInjector(point, "transient", times=2)
     pipeline = Pipeline(workspace, faults)

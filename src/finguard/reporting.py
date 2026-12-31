@@ -73,11 +73,11 @@ def _e2(e):
 
 
 def _e3(e):
-    rows = []
-    for arm, r in e["results"].items():
-        last = r["drops"][-1]
-        rows.append([arm.replace("_", " "), f"{r['rebuild_total_s']:.1f} s", f"{r['incremental_total_s']:.1f} s", pct(1 - r["incremental_total_s"] / r["rebuild_total_s"]), f"{last['rebuild_s']:.2f} s vs {last['incremental_s']:.2f} s", "yes" if r["all_identical"] else "NO"])
-    return table(["Workload", "Rebuild, all drops", "Incremental, all drops", "Time saved", "Last drop, rebuild vs incremental", "Identical content"], rows)
+    full = e["results"]["full_scale_last_drop"]
+    rows = [[f"Small, {arm.replace('_', ' ')} (sum of {len(r['drops'])} drops)", f"{r['rebuild_total_s']:.1f} s", f"{r['incremental_total_s']:.1f} s", pct(1 - r["incremental_total_s"] / r["rebuild_total_s"]), "yes" if r["all_identical"] else "NO"]
+            for arm, r in e["results"].items() if "drops" in r]
+    rows.append([f"Full scale, last drop ({full['new_rows']:,} new of {full['total_rows']:,} rows)", f"{full['rebuild_s']:.1f} s", f"{full['incremental_s']:.1f} s", pct(1 - full["incremental_s"] / full["rebuild_s"]), "yes" if full["identical"] else "NO"])
+    return table(["Workload", "Full rebuild", "Incremental", "Time saved", "Identical content"], rows)
 
 
 def _e4(e):

@@ -101,6 +101,10 @@ class Pipeline:
         self.ops.update_file(b["batch_id"], state="SILVER", rows_silver=good, rows_quarantined=bad)
         return good, bad
 
+    def _gold(self, con, batch_ids: list[str]) -> None:
+        gold.refresh(con, self.lake, self.settings, batch_ids, self.faults.hit)
+        self.faults.hit("gold.after_commit")     # inside the task, so an error here is retried as well
+
     def _score(self, con) -> int:
         from finguard.ml import score
         return score.score_new(con, self.settings, on_step=self.faults.hit)
@@ -165,8 +169,7 @@ class Pipeline:
                 loaded.append(b["batch_id"])
                 totals["files"] += 1
             if loaded:
-                self._task(run_id, "gold", None, lambda: gold.refresh(con, self.lake, self.settings, loaded, self.faults.hit))
-                self.faults.hit("gold.after_commit")
+                self._task(run_id, "gold", None, lambda: self._gold(con, loaded))
             alerts = self._task(run_id, "score", None, lambda: self._score(con))
             self._task(run_id, "marts", None, lambda: self._marts(con))
             for batch_id in loaded:

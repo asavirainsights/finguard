@@ -29,8 +29,9 @@ from finguard.experiments.common import (
 from finguard.ml.data import FEATURES, load_dataset, split_boundaries
 from finguard.ml.evaluate import at_threshold, best_f1_threshold, evaluate
 from finguard.ml.models import LABELS, MODEL_NAMES, FraudModel
+from finguard.ml.score import load_current
 from finguard.ml.train import compare
-from finguard.orchestration.faults import POINTS, FaultInjector, SimulatedCrash
+from finguard.orchestration.faults import POINTS, FaultInjector, SimulatedCrash, TransientError
 from finguard.orchestration.runner import Pipeline
 from finguard.quality.checks import psi
 from finguard.sources.landing import DIRT_REJECT, bank_config, land_bank
@@ -43,9 +44,16 @@ log = logging.getLogger("finguard.experiments")
 METRICS = ("precision", "recall", "f1", "roc_auc", "pr_auc")
 
 
+def _boundaries(settings: Settings, con) -> dict:
+    """The registered model's time boundaries, so experiments and model card share one test set.
+    The live drop came later and stays out of training, validation and test."""
+    scorer = load_current(settings)
+    return scorer.boundaries if scorer else split_boundaries(con, settings)
+
+
 def _dataset(settings: Settings):
     with DuckDBWarehouse(settings).connect(read_only=True) as con:
-        return load_dataset(con, settings, split_boundaries(con, settings))
+        return load_dataset(con, settings, _boundaries(settings, con))
 
 
 def _work(settings: Settings, name: str):
@@ -135,11 +143,21 @@ def e2_imbalance(settings: Settings, seeds=(1, 2, 3)) -> dict:
     return save("e2", "How does class imbalance affect detection, and do resampling strategies help?",
                 "XGBoost with four strategies while 100%, 25% and 5% of the training frauds are kept. Test data is never resampled.",
                 {"seeds": seeds, "legitimate_training_rows": 150_000}, {"table": table, "runs": out},
-                ["One model family.", "Legitimate rows are capped at 150,000 to keep repeated training affordable."])
+                ["One model family.", "Legitimate training rows are capped at 150,000 without reweighting, so even the 'none' strategy trains on more fraud than occurs in reality. This is why its precision at 0.5 rises when frauds are removed."])
 
 
-def e3_incremental(settings: Settings, drops: int = 9) -> dict:
-    """Gold refresh after each weekly drop: incremental against full rebuild."""
+def _timed_refresh(con, lake, ws, batches, repeats: int) -> tuple[float, int]:
+    """Median time of repeating the same refresh. Repeating is valid because a refresh is idempotent."""
+    times, rows = [], 0
+    for _ in range(repeats):
+        t0 = time.perf_counter()
+        rows = gold.refresh(con, lake, ws, batches)["rows"]
+        times.append(time.perf_counter() - t0)
+    return statistics.median(times), rows
+
+
+def e3_incremental(settings: Settings, drops: int = 9, repeats: int = 3) -> dict:
+    """Gold refresh after each weekly drop, incremental against rebuild, small scale and full scale."""
     results = {}
     for arm, late in (("with_late_records", settings["synthetic"]["late_rate"]), ("no_late_records", 0.0)):
         root = _work(settings, f"e3_{arm}")
@@ -148,31 +166,54 @@ def e3_incremental(settings: Settings, drops: int = 9) -> dict:
         pipeline, rows = Pipeline(ws), []
         for drop in pipeline.pending_drops():
             pipeline.run_drop(drop)
-            task = pipeline.ops.query("SELECT duration_s FROM task_runs WHERE task='gold' ORDER BY id DESC LIMIT 1")[0]["duration_s"]
-            new = pipeline.ops.query("SELECT sum(rows_silver) n FROM files WHERE drop_date=?", (drop,))[0]["n"]
+            files = pipeline.ops.query("SELECT batch_id, rows_silver FROM files WHERE drop_date=?", (drop,))
             clean = fingerprint(ws)
             with pipeline.warehouse.connect() as con:
-                t0 = time.perf_counter()
-                total = gold.refresh(con, pipeline.lake, ws, None)["rows"]
-                rebuild = time.perf_counter() - t0
-            rows.append({"drop": drop, "new_rows": new, "total_rows": total, "incremental_s": task, "rebuild_s": rebuild, "identical": fingerprint(ws) == clean})
+                incremental, touched = _timed_refresh(con, pipeline.lake, ws, [f["batch_id"] for f in files], repeats)
+                rebuild, total = _timed_refresh(con, pipeline.lake, ws, None, repeats)
+            rows.append({"drop": drop, "new_rows": sum(f["rows_silver"] or 0 for f in files), "recomputed_rows": touched, "total_rows": total,
+                         "incremental_s": incremental, "rebuild_s": rebuild, "identical": fingerprint(ws) == clean})
         results[arm] = {"drops": rows, "incremental_total_s": sum(r["incremental_s"] for r in rows), "rebuild_total_s": sum(r["rebuild_s"] for r in rows),
-                        "last_drop_speedup": rows[-1]["rebuild_s"] / rows[-1]["incremental_s"], "all_identical": all(r["identical"] for r in rows)}
+                        "all_identical": all(r["identical"] for r in rows)}
         pipeline.ops.close()
         shutil.rmtree(root, ignore_errors=True)
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
-    x = range(1, drops + 1)
-    ax.plot(x, [r["rebuild_s"] for r in results["with_late_records"]["drops"]], color=ORANGE, lw=2, marker="o", label="Full rebuild")
-    ax.plot(x, [r["incremental_s"] for r in results["with_late_records"]["drops"]], color=BLUE, lw=2, marker="o", label="Incremental, 1% late records")
-    ax.plot(x, [r["incremental_s"] for r in results["no_late_records"]["drops"]], color=AQUA, lw=2, marker="o", label="Incremental, no late records")
-    ax.set(title="Gold refresh time after each weekly drop", xlabel="Weekly drop", ylabel="Seconds", ylim=(0, None))
-    ax.legend()
+    results["full_scale_last_drop"] = _full_scale(settings, repeats)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw={"width_ratios": [3, 2]})
+    x, late_arm, on_time = range(1, drops + 1), results["with_late_records"]["drops"], results["no_late_records"]["drops"]
+    axes[0].plot(x, [r["rebuild_s"] for r in late_arm], color=ORANGE, lw=2, marker="o", label="Full rebuild")
+    axes[0].plot(x, [r["incremental_s"] for r in late_arm], color=BLUE, lw=2, marker="o", label="Incremental, 1% late records")
+    axes[0].plot(x, [r["incremental_s"] for r in on_time], color=AQUA, lw=2, marker="o", label="Incremental, no late records")
+    axes[0].set(title="Gold refresh after each drop, small workload", xlabel="Weekly drop", ylabel="Seconds (median of 3)", ylim=(0, None))
+    axes[0].legend()
+    full = results["full_scale_last_drop"]
+    barh(axes[1], ["Full rebuild", "Incremental"], [full["rebuild_s"], full["incremental_s"]], fmt="{:.1f} s")
+    axes[1].set_title(f"Last drop at full scale ({full['total_rows'] / 1e6:.2f}M rows)")
     figure(fig, "e3_incremental")
     return save("e3", "How much time does incremental Gold loading save, and is the result identical to a rebuild?",
-                "After every weekly drop the Gold layer is refreshed incrementally, then rebuilt from Silver. Content hashes of facts and dimensions are compared.",
-                {"drops": drops, "customers": 2500, "sources": "synthetic bank only"}, results,
-                ["Measures the Gold stage only; Bronze and Silver are always incremental.", "One timing per drop on a laptop in normal use, so individual points are noisy.",
-                 "Late records force recomputation from the late event onwards, which limits the saving."])
+                "After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.",
+                {"drops": drops, "repeats": repeats, "customers": 2500, "sources": "synthetic bank only; full scale uses all sources"}, results,
+                ["Measures the Gold stage only; Bronze and Silver are always incremental.", "The customer histories of all affected customers must still be read, so the saving is small for small tables.",
+                 "The last full-scale drop contains only the generated bank's feeds, which favours incremental loading."])
+
+
+def _full_scale(settings: Settings, repeats: int) -> dict:
+    pipeline = Pipeline(settings)
+    last = pipeline.ops.query("SELECT max(drop_date) d FROM files")[0]["d"]
+    files = pipeline.ops.query("SELECT batch_id, rows_silver FROM files WHERE drop_date=?", (last,))
+    warehouse = DuckDBWarehouse(settings)
+    warehouse.path = _work(settings, "e3_full") / "copy.duckdb"
+    shutil.copy(settings.warehouse_path, warehouse.path)
+    summary = "SELECT count(*), sum(amount), bit_xor(hash(f)) FROM fact_transactions f"
+    with warehouse.connect() as con:
+        before = con.execute(summary).fetchall()
+        incremental, touched = _timed_refresh(con, pipeline.lake, settings, [f["batch_id"] for f in files], repeats)
+        middle = con.execute(summary).fetchall()
+        rebuild, total = _timed_refresh(con, pipeline.lake, settings, None, repeats)
+        identical = before == middle == con.execute(summary).fetchall()
+    pipeline.ops.close()
+    shutil.rmtree(warehouse.path.parent, ignore_errors=True)
+    return {"drop": last, "new_rows": sum(f["rows_silver"] or 0 for f in files), "recomputed_rows": touched, "total_rows": total,
+            "incremental_s": incremental, "rebuild_s": rebuild, "identical": identical}
 
 
 class AppendOnlyStorage(DeltaLakeStorage):
@@ -216,7 +257,7 @@ def e4_reliability(settings: Settings, trials: int = 45, seed: int = 7) -> dict:
                     try:
                         pipeline.run_pending()
                         interrupted = pipeline.faults.fired > 0
-                    except SimulatedCrash:
+                    except (SimulatedCrash, TransientError):
                         interrupted = True
                     pipeline.ops.close()
                 pipeline = _pipeline(ws, arm)
@@ -327,7 +368,7 @@ def e7_changing_patterns(settings: Settings) -> dict:
     """Leave one fraud scenario out of training and validation, then test whether it is still caught."""
     truth = (settings.data_dir / "ground_truth" / "synthetic_truth.parquet").as_posix()
     with DuckDBWarehouse(settings).connect(read_only=True) as con:
-        data = load_dataset(con, settings, split_boundaries(con, settings))
+        data = load_dataset(con, settings, _boundaries(settings, con))
         rows = con.execute(f"SELECT DISTINCT skey(transaction_id), scenario FROM '{truth}' WHERE scenario IS NOT NULL").fetchall()
     data = data.take(data.domain == "finbank")
     lookup = dict(rows)
@@ -388,7 +429,7 @@ def _bank_features(root, seed: int, **drift):
     gold.refresh(con, pipeline.lake, ws, None)
     cols = ", ".join(f"x.{f}" for f in FEATURES)
     data = con.execute(f"""SELECT {cols}, f.is_fraud_label::TINYINT y, epoch(f.event_ts)::BIGINT ts FROM fact_transactions f JOIN transaction_features x USING (transaction_key)
-                           WHERE f.event_ts >= TIMESTAMP '{ws['calendar']['start']}' + INTERVAL 21 DAY ORDER BY f.event_ts, f.transaction_key""").to_df()
+                           WHERE f.event_ts >= TIMESTAMP '{ws['calendar']['start']}' + INTERVAL 21 DAY ORDER BY f.event_ts, f.transaction_key""").df()
     con.close()
     pipeline.ops.close()
     shutil.rmtree(root, ignore_errors=True)
