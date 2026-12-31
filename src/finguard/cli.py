@@ -1,0 +1,67 @@
+"""Command line entry point: python -m finguard <command>"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+
+from finguard.config import PROJECT_ROOT, load_settings
+from finguard.logging_setup import configure_logging
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="finguard", description="Banking fraud detection and data engineering platform")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("land", help="create landing files from the synthetic bank and the public datasets")
+    run = sub.add_parser("run", help="process pending drops (safe to repeat)")
+    run.add_argument("--drops", type=int, help="process at most this many drops")
+    sub.add_parser("rebuild", help="rebuild Gold from Silver")
+    sub.add_parser("train", help="train and compare models, register the best, score history")
+    sub.add_parser("optimize", help="measure, compact the lake, measure again")
+    exp = sub.add_parser("experiment", help="run controlled experiments")
+    exp.add_argument("names", nargs="*", help="e1 ... e8 (default: all)")
+    sub.add_parser("report", help="write docs/results.md from saved measurements")
+    sub.add_parser("status", help="show pipeline state")
+    sub.add_parser("dashboard", help="start the Streamlit dashboard")
+    args = parser.parse_args(argv)
+    settings = load_settings()
+    configure_logging(settings.data_dir / "logs")
+
+    if args.command == "land":
+        from finguard.sources.landing import land_bank, land_public
+        print(json.dumps({**land_bank(settings), **land_public(settings)}))
+    elif args.command in ("run", "rebuild", "status"):
+        from finguard.orchestration.runner import Pipeline
+        pipeline = Pipeline(settings)
+        if args.command == "run":
+            print(json.dumps(pipeline.run_pending(args.drops), indent=1))
+        elif args.command == "rebuild":
+            from finguard.transform import gold
+            with pipeline.warehouse.connect() as con:
+                print(gold.refresh(con, pipeline.lake, settings, None))
+                pipeline._score(con)
+                pipeline._marts(con)
+        else:
+            print("pending drops:", pipeline.pending_drops())
+            for row in pipeline.ops.query("SELECT run_id, drop_date, status, round(duration_s,1) s, records_ingested, records_quarantined, alerts FROM pipeline_runs ORDER BY run_id"):
+                print(row)
+    elif args.command == "train":
+        from finguard.ml.train import train_and_register
+        train_and_register(settings)
+    elif args.command == "optimize":
+        from finguard.performance.optimize import optimize_lake
+        print(json.dumps(optimize_lake(settings), indent=1))
+    elif args.command == "experiment":
+        from finguard.experiments.suite import run_experiments
+        run_experiments(settings, args.names)
+    elif args.command == "report":
+        from finguard.reporting import write_results
+        print(write_results(settings))
+    elif args.command == "dashboard":
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "dashboard" / "app.py")])
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

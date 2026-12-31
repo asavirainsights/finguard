@@ -1,0 +1,57 @@
+# FinGuard configuration. Any value can be overridden with an environment variable:
+#   FINGUARD__<SECTION>__<KEY>, e.g. FINGUARD__ENGINE__MEMORY_LIMIT=2GB
+environment: local            # local | azure (azure adapter exists but was never run against a real account)
+
+storage:
+  root: data                  # local directory, or abfss://container@account.dfs.core.windows.net/finguard
+
+engine:
+  memory_limit: 1200MB        # hard cap for DuckDB; larger operations spill to disk
+  threads: 3
+
+calendar:
+  start: "2025-01-01"         # simulated calendar; public datasets only contain relative time steps
+  weeks: 27                   # the last week is held back as the "live" drop
+  drop_days: 7
+
+synthetic:
+  seed: 42
+  customers: 3200
+  tx_per_customer_day: 0.75
+  episodes_per_1000_customers_week: 1.4   # per fraud scenario
+  late_rate: 0.01
+  dirty_rate: 0.012
+  duplicate_rate: 0.006
+
+public:
+  paysim_percent: 10          # hash sample on destination account, so account histories stay whole
+  paysim_start: "2025-05-30"
+  banksim_percent: 100
+
+pipeline:
+  max_attempts: 3
+  backoff_seconds: 0.2
+
+quality:
+  min_score: 95.0             # overall score alert threshold (0-100)
+  thresholds:                 # minimum pass rate for each check
+    completeness: 0.97
+    validity: 0.98
+    uniqueness: 0.985
+    timeliness: 0.95
+    schema: 1.0
+    distribution: 0.60
+  weights:
+    completeness: 0.25
+    validity: 0.25
+    uniqueness: 0.20
+    timeliness: 0.10
+    schema: 0.10
+    distribution: 0.10
+
+ml:
+  seed: 42
+  train_fraction: 0.6
+  validation_fraction: 0.2
+  max_train_rows: 450000      # all frauds kept, legitimate rows sampled and re-weighted
+  medium_recall_target: 0.90  # validation recall reached at the Medium threshold
