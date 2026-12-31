@@ -1,0 +1,66 @@
+{
+ "experiment": "e7",
+ "question": "Can the model catch a fraud pattern it was never trained on?",
+ "method": "For each of the seven synthetic scenarios, XGBoost is trained without it and tested on it. Isolation Forest uses a threshold with the same false-positive rate as the full model on test data.",
+ "configuration": {
+  "model": "xgboost",
+  "domain": "synthetic bank"
+ },
+ "results": {
+  "amount_spike": {
+   "test_transactions": 25,
+   "recall_seen": 0.48,
+   "recall_unseen": 0.32,
+   "recall_isolation_forest": 0.0
+  },
+  "velocity_burst": {
+   "test_transactions": 204,
+   "recall_seen": 0.8333333333333334,
+   "recall_unseen": 0.06862745098039216,
+   "recall_isolation_forest": 0.0
+  },
+  "unusual_location": {
+   "test_transactions": 49,
+   "recall_seen": 0.4489795918367347,
+   "recall_unseen": 0.0,
+   "recall_isolation_forest": 0.14285714285714285
+  },
+  "behaviour_shift": {
+   "test_transactions": 240,
+   "recall_seen": 0.5875,
+   "recall_unseen": 0.16666666666666666,
+   "recall_isolation_forest": 0.004166666666666667
+  },
+  "failed_then_success": {
+   "test_transactions": 125,
+   "recall_seen": 0.912,
+   "recall_unseen": 0.048,
+   "recall_isolation_forest": 0.232
+  },
+  "suspicious_merchant": {
+   "test_transactions": 115,
+   "recall_seen": 0.9739130434782609,
+   "recall_unseen": 0.0,
+   "recall_isolation_forest": 0.0
+  },
+  "account_takeover": {
+   "test_transactions": 95,
+   "recall_seen": 1.0,
+   "recall_unseen": 0.5157894736842106,
+   "recall_isolation_forest": 0.17894736842105263
+  },
+  "false_positive_rate_of_full_model": 0.0005442148930052984
+ },
+ "limitations": [
+  "Scenarios are simulated and share building blocks, for example new devices.",
+  "Some scenarios have few test transactions.",
+  "The Isolation Forest threshold uses test-period legitimate rows, which favours it slightly."
+ ],
+ "recorded_at": "2026-12-31T20:16:53+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}

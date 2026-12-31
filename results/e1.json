@@ -1,0 +1,358 @@
+{
+ "experiment": "e1",
+ "question": "Which algorithm detects fraud best on unseen, later transactions?",
+ "method": "Five models, identical features and chronological split per domain (60/20/20). F1 threshold chosen on validation, metrics on test. Three model seeds; bootstrap interval over test rows.",
+ "configuration": {
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "test_rows": 349243,
+  "test_frauds": 2561
+ },
+ "results": {
+  "logistic_regression": {
+   "precision": {
+    "mean": 0.7178683385579937,
+    "sd": 0.0
+   },
+   "recall": {
+    "mean": 0.5365091761030847,
+    "sd": 0.0
+   },
+   "f1": {
+    "mean": 0.6140782122905027,
+    "sd": 0.0
+   },
+   "roc_auc": {
+    "mean": 0.979677636851708,
+    "sd": 0.0
+   },
+   "pr_auc": {
+    "mean": 0.6030122166824402,
+    "sd": 0.0
+   },
+   "pr_auc_ci95_first_seed": [
+    0.5864805789083242,
+    0.6212509320601015
+   ],
+   "fit_seconds": 10.104772099999991,
+   "microseconds_per_transaction": 1.7495647252292041,
+   "confusion_first_seed": {
+    "tp": 1374,
+    "fp": 540,
+    "fn": 1187,
+    "tn": 346142
+   },
+   "by_domain": {
+    "finbank": {
+     "precision": 0.6551724137931034,
+     "recall": 0.4900351699882767,
+     "f1": 0.5606975184439972,
+     "roc_auc": 0.9731188671547479,
+     "pr_auc": 0.581133762595406,
+     "frauds": 853,
+     "rows": 98241,
+     "base_rate": 0.008682729206746674
+    },
+    "paysim": {
+     "precision": 0.7117117117117117,
+     "recall": 0.2036082474226804,
+     "f1": 0.3166332665330661,
+     "roc_auc": 0.9371289941866519,
+     "pr_auc": 0.26170462704190084,
+     "frauds": 388,
+     "rows": 128724,
+     "base_rate": 0.0030142009260122433
+    },
+    "banksim": {
+     "precision": 0.7527896995708154,
+     "recall": 0.6643939393939394,
+     "f1": 0.7058350100603621,
+     "roc_auc": 0.9921434881980071,
+     "pr_auc": 0.7445253283260165,
+     "frauds": 1320,
+     "rows": 122278,
+     "base_rate": 0.010795073520993147
+    }
+   }
+  },
+  "random_forest": {
+   "precision": {
+    "mean": 0.8562619270533625,
+    "sd": 0.0010015227769665162
+   },
+   "recall": {
+    "mean": 0.7567356501366653,
+    "sd": 0.0035787393166387036
+   },
+   "f1": {
+    "mean": 0.8034241972147602,
+    "sd": 0.0017783690865741117
+   },
+   "roc_auc": {
+    "mean": 0.9966215064003008,
+    "sd": 0.000562762466962653
+   },
+   "pr_auc": {
+    "mean": 0.8790052622792032,
+    "sd": 0.002295241321026522
+   },
+   "pr_auc_ci95_first_seed": [
+    0.8723828631753484,
+    0.8895286305585539
+   ],
+   "fit_seconds": 126.29318646666661,
+   "microseconds_per_transaction": 6.463880736336286,
+   "confusion_first_seed": {
+    "tp": 1936,
+    "fp": 327,
+    "fn": 625,
+    "tn": 346355
+   },
+   "by_domain": {
+    "finbank": {
+     "precision": 0.899552361233148,
+     "recall": 0.6924579914028918,
+     "f1": 0.7825020139502898,
+     "roc_auc": 0.9921114460870738,
+     "pr_auc": 0.8487507581594725,
+     "frauds": 853,
+     "rows": 98241,
+     "base_rate": 0.008682729206746674
+    },
+    "paysim": {
+     "precision": 0.9316284483154228,
+     "recall": 0.7053264604810997,
+     "f1": 0.8025838736242095,
+     "roc_auc": 0.9990798156128822,
+     "pr_auc": 0.9539783933276351,
+     "frauds": 388,
+     "rows": 128724,
+     "base_rate": 0.0030142009260122433
+    },
+    "banksim": {
+     "precision": 0.8177109251000139,
+     "recall": 0.8133838383838384,
+     "f1": 0.8155314534284565,
+     "roc_auc": 0.9971759126341709,
+     "pr_auc": 0.8926824417454943,
+     "frauds": 1320,
+     "rows": 122278,
+     "base_rate": 0.010795073520993147
+    }
+   }
+  },
+  "gradient_boosting": {
+   "precision": {
+    "mean": 0.869832073326922,
+    "sd": 0.016337020119849912
+   },
+   "recall": {
+    "mean": 0.7754783287778212,
+    "sd": 0.015904265407587864
+   },
+   "f1": {
+    "mean": 0.8197397579663384,
+    "sd": 0.0015793786017760198
+   },
+   "roc_auc": {
+    "mean": 0.9978826201979564,
+    "sd": 4.241386878605777e-05
+   },
+   "pr_auc": {
+    "mean": 0.8929195703034567,
+    "sd": 0.003328624462511413
+   },
+   "pr_auc_ci95_first_seed": [
+    0.8803516579062353,
+    0.9013935511625752
+   ],
+   "fit_seconds": 37.202455066666666,
+   "microseconds_per_transaction": 16.734185271191304,
+   "confusion_first_seed": {
+    "tp": 2033,
+    "fp": 356,
+    "fn": 528,
+    "tn": 346326
+   },
+   "by_domain": {
+    "finbank": {
+     "precision": 0.8844976265548692,
+     "recall": 0.7475576397030089,
+     "f1": 0.8098073387914113,
+     "roc_auc": 0.9961954673420266,
+     "pr_auc": 0.8826468215440545,
+     "frauds": 853,
+     "rows": 98241,
+     "base_rate": 0.008682729206746674
+    },
+    "paysim": {
+     "precision": 0.9703342435814035,
+     "recall": 0.6743986254295533,
+     "f1": 0.7956124095550724,
+     "roc_auc": 0.997225499478174,
+     "pr_auc": 0.927550499105897,
+     "frauds": 388,
+     "rows": 128724,
+     "base_rate": 0.0030142009260122433
+    },
+    "banksim": {
+     "precision": 0.8407851292397852,
+     "recall": 0.8232323232323233,
+     "f1": 0.8317765573024822,
+     "roc_auc": 0.997915375417897,
+     "pr_auc": 0.9047299454957558,
+     "frauds": 1320,
+     "rows": 122278,
+     "base_rate": 0.010795073520993147
+    }
+   }
+  },
+  "xgboost": {
+   "precision": {
+    "mean": 0.8772739680268719,
+    "sd": 0.003311901000357375
+   },
+   "recall": {
+    "mean": 0.7786021085513471,
+    "sd": 0.008634652240334242
+   },
+   "f1": {
+    "mean": 0.824974233484213,
+    "sd": 0.004413525805021424
+   },
+   "roc_auc": {
+    "mean": 0.9978834407170362,
+    "sd": 4.699420433973698e-05
+   },
+   "pr_auc": {
+    "mean": 0.8932824463719428,
+    "sd": 0.00278664243345098
+   },
+   "pr_auc_ci95_first_seed": [
+    0.8876123803053714,
+    0.9062712174492878
+   ],
+   "fit_seconds": 27.660990633333313,
+   "microseconds_per_transaction": 7.760510590048128,
+   "confusion_first_seed": {
+    "tp": 2011,
+    "fp": 291,
+    "fn": 550,
+    "tn": 346391
+   },
+   "by_domain": {
+    "finbank": {
+     "precision": 0.9067580291890008,
+     "recall": 0.7463853067604533,
+     "f1": 0.8185417834400393,
+     "roc_auc": 0.9962887278472595,
+     "pr_auc": 0.8893630786311532,
+     "frauds": 853,
+     "rows": 98241,
+     "base_rate": 0.008682729206746674
+    },
+    "paysim": {
+     "precision": 0.9909294906913745,
+     "recall": 0.654639175257732,
+     "f1": 0.7883888682618262,
+     "roc_auc": 0.998619937633643,
+     "pr_auc": 0.9303173721400982,
+     "frauds": 388,
+     "rows": 128724,
+     "base_rate": 0.0030142009260122433
+    },
+    "banksim": {
+     "precision": 0.8396820597147499,
+     "recall": 0.8358585858585859,
+     "f1": 0.8377555799666531,
+     "roc_auc": 0.9978214263703855,
+     "pr_auc": 0.906771412934687,
+     "frauds": 1320,
+     "rows": 122278,
+     "base_rate": 0.010795073520993147
+    }
+   }
+  },
+  "isolation_forest": {
+   "precision": {
+    "mean": 0.18475502366952715,
+    "sd": 0.01613385857105542
+   },
+   "recall": {
+    "mean": 0.17232851750618247,
+    "sd": 0.0103112337994733
+   },
+   "f1": {
+    "mean": 0.17774719926744548,
+    "sd": 0.0038471826705973075
+   },
+   "roc_auc": {
+    "mean": 0.8495550034253696,
+    "sd": 0.01377004142157901
+   },
+   "pr_auc": {
+    "mean": 0.12533924744550157,
+    "sd": 0.003140302044118041
+   },
+   "pr_auc_ci95_first_seed": [
+    0.11493667230827573,
+    0.1384243936493337
+   ],
+   "fit_seconds": 6.964971033333465,
+   "microseconds_per_transaction": 17.19374093873464,
+   "confusion_first_seed": {
+    "tp": 418,
+    "fp": 1638,
+    "fn": 2143,
+    "tn": 345044
+   },
+   "by_domain": {
+    "finbank": {
+     "precision": 0.15884109267393903,
+     "recall": 0.25517780382962096,
+     "f1": 0.19433862603422244,
+     "roc_auc": 0.8262341351810742,
+     "pr_auc": 0.15870144993912486,
+     "frauds": 853,
+     "rows": 98241,
+     "base_rate": 0.008682729206746674
+    },
+    "paysim": {
+     "precision": 0.2634085392508996,
+     "recall": 0.2706185567010309,
+     "f1": 0.2464188935626645,
+     "roc_auc": 0.9063828999027895,
+     "pr_auc": 0.214494798993055,
+     "frauds": 388,
+     "rows": 128724,
+     "base_rate": 0.0030142009260122433
+    },
+    "banksim": {
+     "precision": 0.24853270652626874,
+     "recall": 0.0898989898989899,
+     "f1": 0.12998078500579097,
+     "roc_auc": 0.8152354932950263,
+     "pr_auc": 0.10522395315934713,
+     "frauds": 1320,
+     "rows": 122278,
+     "base_rate": 0.010795073520993147
+    }
+   }
+  }
+ },
+ "limitations": [
+  "Hyperparameters are sensible defaults, not tuned per model, so small gaps should not be over-interpreted.",
+  "All data is simulated. PaySim fraud empties the account, which makes amount-to-balance unrealistically strong.",
+  "Isolation Forest is unsupervised, so it solves a harder problem than the others."
+ ],
+ "recorded_at": "2026-12-31T20:49:22+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}

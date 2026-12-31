@@ -1,0 +1,726 @@
+{
+ "experiment": "e4",
+ "question": "Does the pipeline recover from failures without losing or duplicating transactions?",
+ "method": "One fault per trial at a random pipeline point, then a normal restart. Recovery means Silver and Gold content hashes equal an undisturbed run. The control arm appends instead of replacing batches.",
+ "configuration": {
+  "trials": 45,
+  "seed": 7,
+  "fault_points": [
+   "bronze.before_write",
+   "bronze.after_write",
+   "silver.before_write",
+   "silver.after_write",
+   "gold.mid_transaction",
+   "gold.after_commit",
+   "marts.before_write"
+  ]
+ },
+ "results": {
+  "idempotent": {
+   "all": {
+    "trials": 45,
+    "faults_fired": 43,
+    "recovered": 43,
+    "trials_with_duplicates": 0
+   },
+   "transient": {
+    "trials": 15,
+    "faults_fired": 13,
+    "recovered": 13,
+    "trials_with_duplicates": 0
+   },
+   "crash": {
+    "trials": 15,
+    "faults_fired": 15,
+    "recovered": 15,
+    "trials_with_duplicates": 0
+   },
+   "kill": {
+    "trials": 15,
+    "faults_fired": 15,
+    "recovered": 15,
+    "trials_with_duplicates": 0
+   }
+  },
+  "append_only_control": {
+   "trials": 15,
+   "faults_fired": 15,
+   "recovered": 11,
+   "trials_with_duplicates": 4
+  },
+  "trials": [
+   {
+    "trial": 0,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3208044999996673
+   },
+   {
+    "trial": 1,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3807622999997875
+   },
+   {
+    "trial": 1,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.332731899999999
+   },
+   {
+    "trial": 2,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 4.2611605999995845
+   },
+   {
+    "trial": 3,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.2097499000001335
+   },
+   {
+    "trial": 4,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.1992857999998705
+   },
+   {
+    "trial": 4,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": false,
+    "error": "RuntimeError(\"reconciliation failed: {'bronze_equals_silver_plus_quarantine': (399, 1000)}\")",
+    "duplicates": 296,
+    "seconds": 1.139583600000151
+   },
+   {
+    "trial": 5,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.801747500000147
+   },
+   {
+    "trial": 6,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 1.9947351999999228
+   },
+   {
+    "trial": 7,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.1122173000003386
+   },
+   {
+    "trial": 7,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.115210399999796
+   },
+   {
+    "trial": 8,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.714804699999604
+   },
+   {
+    "trial": 9,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.2332986000001256
+   },
+   {
+    "trial": 10,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.42143759999999
+   },
+   {
+    "trial": 10,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": false,
+    "error": "RuntimeError(\"reconciliation failed: {'silver_log_equals_silver_table': (384, 481), 'silver_ids_unique': (481, 384), 'fact_keys_unique': (481, 384)}\")",
+    "duplicates": 97,
+    "seconds": 1.1785587999997915
+   },
+   {
+    "trial": 11,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 4.1407635999999
+   },
+   {
+    "trial": 12,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3555625999997574
+   },
+   {
+    "trial": 13,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.267002500000217
+   },
+   {
+    "trial": 13,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.212861299999986
+   },
+   {
+    "trial": 14,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.7717145000001437
+   },
+   {
+    "trial": 15,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "gold.after_commit",
+    "fault_fired": false,
+    "recovered": false,
+    "error": "TransientError('injected at gold.after_commit')",
+    "duplicates": 0,
+    "seconds": 1.7825275000000147
+   },
+   {
+    "trial": 16,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3660578999997597
+   },
+   {
+    "trial": 16,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.329789900000378
+   },
+   {
+    "trial": 17,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 6.663680699999986
+   },
+   {
+    "trial": 18,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.0165625999998156
+   },
+   {
+    "trial": 19,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.434921800000211
+   },
+   {
+    "trial": 19,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3911238999999114
+   },
+   {
+    "trial": 20,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 6.6941688000001704
+   },
+   {
+    "trial": 21,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.0347555999996985
+   },
+   {
+    "trial": 22,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.195037500000126
+   },
+   {
+    "trial": 22,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.18090119999988
+   },
+   {
+    "trial": 23,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.757307999999739
+   },
+   {
+    "trial": 24,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.244560900000124
+   },
+   {
+    "trial": 25,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.663947300000018
+   },
+   {
+    "trial": 25,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": false,
+    "error": "RuntimeError(\"reconciliation failed: {'bronze_equals_silver_plus_quarantine': (399, 611)}\")",
+    "duplicates": 103,
+    "seconds": 1.4226652000002105
+   },
+   {
+    "trial": 26,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "bronze.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 5.011448100000052
+   },
+   {
+    "trial": 27,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.1901778999999806
+   },
+   {
+    "trial": 28,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.1220384999996895
+   },
+   {
+    "trial": 28,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.230223399999886
+   },
+   {
+    "trial": 29,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "silver.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 6.981878600000073
+   },
+   {
+    "trial": 30,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 3.172234600000138
+   },
+   {
+    "trial": 31,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.9604663000000073
+   },
+   {
+    "trial": 31,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": false,
+    "error": "RuntimeError(\"reconciliation failed: {'silver_log_equals_silver_table': (384, 671), 'silver_ids_unique': (671, 384), 'fact_keys_unique': (671, 384)}\")",
+    "duplicates": 287,
+    "seconds": 1.3132095000000845
+   },
+   {
+    "trial": 32,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "silver.after_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 4.439720500000021
+   },
+   {
+    "trial": 33,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.3714428999996926
+   },
+   {
+    "trial": 34,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.440015499999845
+   },
+   {
+    "trial": 34,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.532638399999996
+   },
+   {
+    "trial": 35,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "gold.mid_transaction",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 7.091822900000352
+   },
+   {
+    "trial": 36,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "gold.after_commit",
+    "fault_fired": false,
+    "recovered": false,
+    "error": "TransientError('injected at gold.after_commit')",
+    "duplicates": 0,
+    "seconds": 2.00561370000014
+   },
+   {
+    "trial": 37,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.6466988000001948
+   },
+   {
+    "trial": 37,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.6541149999998197
+   },
+   {
+    "trial": 38,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "gold.after_commit",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 4.790509500000098
+   },
+   {
+    "trial": 39,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.1546149999999216
+   },
+   {
+    "trial": 40,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.6078985999997712
+   },
+   {
+    "trial": 40,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.5519844000000376
+   },
+   {
+    "trial": 41,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "marts.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 7.401583000000301
+   },
+   {
+    "trial": 42,
+    "arm": "idempotent",
+    "kind": "transient",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.1136593000001085
+   },
+   {
+    "trial": 43,
+    "arm": "idempotent",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.2203193999998803
+   },
+   {
+    "trial": 43,
+    "arm": "append_only",
+    "kind": "crash",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 2.240775599999779
+   },
+   {
+    "trial": 44,
+    "arm": "idempotent",
+    "kind": "kill",
+    "point": "bronze.before_write",
+    "fault_fired": true,
+    "recovered": true,
+    "error": null,
+    "duplicates": 0,
+    "seconds": 4.358590600000298
+   }
+  ]
+ },
+ "limitations": [
+  "Faults are injected at chosen points between and inside stages; disk corruption, power loss and full disks were not tested.",
+  "Small two-week workload.",
+  "The control arm covers crashes only."
+ ],
+ "recorded_at": "2026-12-31T20:20:05+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}

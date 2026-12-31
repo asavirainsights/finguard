@@ -1,0 +1,184 @@
+{
+ "experiment": "e3",
+ "question": "How much time does incremental Gold loading save, and is the result identical to a rebuild?",
+ "method": "After every weekly drop the Gold layer is refreshed incrementally, then rebuilt from Silver. Content hashes of facts and dimensions are compared.",
+ "configuration": {
+  "drops": 9,
+  "customers": 2500,
+  "sources": "synthetic bank only"
+ },
+ "results": {
+  "with_late_records": {
+   "drops": [
+    {
+     "drop": "2025-01-08",
+     "new_rows": 14072,
+     "total_rows": 14072,
+     "incremental_s": 0.7055127999997239,
+     "rebuild_s": 0.7601169999998092,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-15",
+     "new_rows": 13972,
+     "total_rows": 28044,
+     "incremental_s": 0.912020499999926,
+     "rebuild_s": 1.1556935999997222,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-22",
+     "new_rows": 14119,
+     "total_rows": 42163,
+     "incremental_s": 1.077977699999792,
+     "rebuild_s": 1.4066476000002694,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-29",
+     "new_rows": 14167,
+     "total_rows": 56330,
+     "incremental_s": 1.5027393000000302,
+     "rebuild_s": 1.9225847000002432,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-05",
+     "new_rows": 13933,
+     "total_rows": 70263,
+     "incremental_s": 1.5347434000000248,
+     "rebuild_s": 2.33515959999977,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-12",
+     "new_rows": 14289,
+     "total_rows": 84552,
+     "incremental_s": 1.6283423000004404,
+     "rebuild_s": 2.6685809000000518,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-19",
+     "new_rows": 14339,
+     "total_rows": 98891,
+     "incremental_s": 2.015032599999813,
+     "rebuild_s": 3.085212799999681,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-26",
+     "new_rows": 14044,
+     "total_rows": 112935,
+     "incremental_s": 2.068838600000163,
+     "rebuild_s": 3.908299100000022,
+     "identical": true
+    },
+    {
+     "drop": "2025-03-05",
+     "new_rows": 14122,
+     "total_rows": 127057,
+     "incremental_s": 2.2347171000001254,
+     "rebuild_s": 3.537102700000105,
+     "identical": true
+    }
+   ],
+   "incremental_total_s": 13.679924300000039,
+   "rebuild_total_s": 20.779397999999674,
+   "last_drop_speedup": 1.5827966322895666,
+   "all_identical": true
+  },
+  "no_late_records": {
+   "drops": [
+    {
+     "drop": "2025-01-08",
+     "new_rows": 14144,
+     "total_rows": 14144,
+     "incremental_s": 0.6242379000000255,
+     "rebuild_s": 0.6369426000001113,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-15",
+     "new_rows": 13954,
+     "total_rows": 28098,
+     "incremental_s": 0.7016272999999273,
+     "rebuild_s": 0.9491334000003917,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-22",
+     "new_rows": 14139,
+     "total_rows": 42237,
+     "incremental_s": 0.8656771000000845,
+     "rebuild_s": 1.3678813000001355,
+     "identical": true
+    },
+    {
+     "drop": "2025-01-29",
+     "new_rows": 14159,
+     "total_rows": 56396,
+     "incremental_s": 1.0702959000000192,
+     "rebuild_s": 1.724968600000011,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-05",
+     "new_rows": 13926,
+     "total_rows": 70322,
+     "incremental_s": 1.3481034999999792,
+     "rebuild_s": 2.404887300000155,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-12",
+     "new_rows": 14281,
+     "total_rows": 84603,
+     "incremental_s": 1.479777600000034,
+     "rebuild_s": 2.544566499999746,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-19",
+     "new_rows": 14346,
+     "total_rows": 98949,
+     "incremental_s": 2.420887899999798,
+     "rebuild_s": 3.227944799999932,
+     "identical": true
+    },
+    {
+     "drop": "2025-02-26",
+     "new_rows": 14045,
+     "total_rows": 112994,
+     "incremental_s": 6.40103020000015,
+     "rebuild_s": 11.36859349999986,
+     "identical": true
+    },
+    {
+     "drop": "2025-03-05",
+     "new_rows": 14063,
+     "total_rows": 127057,
+     "incremental_s": 5.341786299999967,
+     "rebuild_s": 4.513680000000022,
+     "identical": true
+    }
+   ],
+   "incremental_total_s": 20.253423699999985,
+   "rebuild_total_s": 28.738598000000366,
+   "last_drop_speedup": 0.8449757714942753,
+   "all_identical": true
+  }
+ },
+ "limitations": [
+  "Measures the Gold stage only; Bronze and Silver are always incremental.",
+  "One timing per drop on a laptop in normal use, so individual points are noisy.",
+  "Late records force recomputation from the late event onwards, which limits the saving."
+ ],
+ "recorded_at": "2026-12-31T20:23:02+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}
