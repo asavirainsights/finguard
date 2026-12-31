@@ -16,8 +16,7 @@ pages = [
     st.Page(VIEWS / "engineering.py", title="Data engineering", icon=":material/account_tree:"),
     st.Page(VIEWS / "performance.py", title="Performance", icon=":material/speed:"),
 ]
-with st.sidebar:
-    st.markdown("### FinGuard\nFraud detection and data engineering platform")
+st.logo(str(Path(__file__).resolve().parent / "assets" / "logo.svg"), size="large")
 navigation = st.navigation(pages)
 with st.sidebar:
     st.caption("All transactions are simulated: PaySim, BankSim and a generated bank. No real customers.")

@@ -22,6 +22,7 @@ CSS = """
 .fg-tile .l {color: #5b6675; font-size: .82rem;}
 .fg-tile .v {color: #0f2440; font-size: 1.6rem; font-weight: 700; line-height: 1.3; white-space: nowrap;}
 .fg-tile .n {color: #5b6675; font-size: .78rem; line-height: 1.3;}
+h3 {font-size: 1.15rem !important; color: #0f2440 !important; padding-top: 1rem !important;}
 .fg-tag {display: inline-block; border-radius: 6px; padding: .1rem .55rem; font-size: .82rem; font-weight: 600; border: 1px solid;}
 div[data-testid="stPlotlyChart"] {background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: .35rem .5rem;}
 </style>
@@ -30,7 +31,7 @@ div[data-testid="stPlotlyChart"] {background: #fff; border: 1px solid #e3e8ef; b
 
 def page(title: str, subtitle: str) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
-    st.markdown(f'<p class="fg-title">{html.escape(title)}</p><p class="fg-sub">{html.escape(subtitle)}</p>', unsafe_allow_html=True)
+    st.markdown(f'<div class="fg-title">{html.escape(title)}</div><div class="fg-sub">{html.escape(subtitle)}</div>', unsafe_allow_html=True)
 
 
 def tiles(items: list[tuple[str, str, str]], per_row: int = 4) -> None:

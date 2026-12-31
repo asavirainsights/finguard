@@ -137,7 +137,7 @@ def _travel(cfg, cust, c, t, home, rng) -> np.ndarray:
 
 
 def _salaries(cfg, cust, rng) -> pd.DataFrame:
-    months = max(1, cfg.days // 30)
+    months = cfg.days // 30 + 1      # the caller drops events after the last day
     c = np.repeat(np.arange(len(cust)), months)
     payday = rng.integers(0, 28, len(cust))[c]
     t = (np.tile(np.arange(months) * 30, len(cust)) + payday) * DAY + rng.uniform(6, 10, len(c)) * 3600
@@ -191,7 +191,7 @@ def _fraud(cfg: BankConfig, cust: pd.DataFrame, rng: np.random.Generator) -> pd.
         for _ in range(per_scenario):
             c = int(rng.integers(len(cust)))
             s, home = spend_all[c], home_all[c]
-            t = rng.uniform(1, cfg.days - 4) * DAY
+            t = rng.uniform(1, cfg.days) * DAY    # episodes may be cut off by the end of the period
             new_device = "new" if rng.random() < 0.55 else "own"
             if scenario == "amount_spike":
                 cat = str(rng.choice(["electronics", "jewellery", "travel", "home"]))

@@ -1,0 +1,671 @@
+{
+ "experiment": "e6",
+ "question": "Do compaction and Z-ordering make queries faster?",
+ "method": "The Silver table exactly as the pipeline left it, a compacted copy and a Z-ordered copy answer the same eight queries. Seven interleaved warm runs, median. Answers are checked for equality.",
+ "configuration": {
+  "queries": [
+   "customer_history",
+   "customer_30_days",
+   "merchant_profile",
+   "transaction_lookup",
+   "one_week_by_type",
+   "fraud_by_category",
+   "daily_fraud_trend",
+   "top_customers"
+  ],
+  "repeats": 7
+ },
+ "results": {
+  "measured_at": "2026-12-31T19:53:29.246+00:00",
+  "applied_layout": "z_ordered",
+  "queries": [
+   {
+    "query": "customer_history",
+    "layout": "as_loaded",
+    "median_ms": 73.34480000008625,
+    "min_ms": 68.99109999994835,
+    "max_ms": 79.84559999999874,
+    "bytes_read": 9874261,
+    "files": 83,
+    "runs_ms": [
+     79.84559999999874,
+     79.14749999997639,
+     73.00490000000082,
+     72.34690000007049,
+     73.34480000008625,
+     75.66469999994752,
+     68.99109999994835
+    ]
+   },
+   {
+    "query": "customer_history",
+    "layout": "compacted",
+    "median_ms": 88.69870000000901,
+    "min_ms": 82.04960000000483,
+    "max_ms": 91.66659999993954,
+    "bytes_read": 19490371,
+    "files": 2,
+    "runs_ms": [
+     88.69870000000901,
+     89.25200000010136,
+     91.2686000000349,
+     91.66659999993954,
+     85.21959999995943,
+     82.99610000005941,
+     82.04960000000483
+    ]
+   },
+   {
+    "query": "customer_history",
+    "layout": "z_ordered",
+    "median_ms": 28.871600000002218,
+    "min_ms": 25.213300000018535,
+    "max_ms": 45.58240000005753,
+    "bytes_read": 6260145,
+    "files": 2,
+    "runs_ms": [
+     28.871600000002218,
+     36.602300000026844,
+     45.58240000005753,
+     26.804200000015044,
+     32.40840000000844,
+     27.39170000006652,
+     25.213300000018535
+    ]
+   },
+   {
+    "query": "customer_30_days",
+    "layout": "as_loaded",
+    "median_ms": 60.10870000000068,
+    "min_ms": 57.549999999991996,
+    "max_ms": 73.59050000002298,
+    "bytes_read": 2837621,
+    "files": 83,
+    "runs_ms": [
+     63.69940000001861,
+     63.42719999997826,
+     60.10870000000068,
+     58.488999999894986,
+     73.59050000002298,
+     59.22019999991335,
+     57.549999999991996
+    ]
+   },
+   {
+    "query": "customer_30_days",
+    "layout": "compacted",
+    "median_ms": 46.55680000007578,
+    "min_ms": 44.915800000012496,
+    "max_ms": 50.949400000035894,
+    "bytes_read": 9272151,
+    "files": 2,
+    "runs_ms": [
+     46.55680000007578,
+     50.30140000008032,
+     44.915800000012496,
+     45.9973000000673,
+     50.690499999973326,
+     50.949400000035894,
+     45.93520000003082
+    ]
+   },
+   {
+    "query": "customer_30_days",
+    "layout": "z_ordered",
+    "median_ms": 17.28209999998853,
+    "min_ms": 14.679300000011608,
+    "max_ms": 18.750599999975748,
+    "bytes_read": 2366486,
+    "files": 2,
+    "runs_ms": [
+     14.679300000011608,
+     18.408300000032796,
+     17.28209999998853,
+     18.750599999975748,
+     16.420100000004823,
+     14.680399999974725,
+     17.7501000000575
+    ]
+   },
+   {
+    "query": "merchant_profile",
+    "layout": "as_loaded",
+    "median_ms": 66.61589999998796,
+    "min_ms": 63.91099999996186,
+    "max_ms": 73.35100000000239,
+    "bytes_read": 5162869,
+    "files": 83,
+    "runs_ms": [
+     67.00169999999162,
+     64.20339999999669,
+     65.8490000000711,
+     63.91099999996186,
+     66.61589999998796,
+     73.35100000000239,
+     68.44200000000455
+    ]
+   },
+   {
+    "query": "merchant_profile",
+    "layout": "compacted",
+    "median_ms": 70.33019999994394,
+    "min_ms": 66.65300000008756,
+    "max_ms": 75.17480000001342,
+    "bytes_read": 17195047,
+    "files": 2,
+    "runs_ms": [
+     75.17480000001342,
+     69.84599999998409,
+     70.33019999994394,
+     70.42690000002949,
+     66.65300000008756,
+     74.34550000004947,
+     68.35669999998117
+    ]
+   },
+   {
+    "query": "merchant_profile",
+    "layout": "z_ordered",
+    "median_ms": 15.203799999994771,
+    "min_ms": 14.438199999972312,
+    "max_ms": 18.11499999996613,
+    "bytes_read": 3430703,
+    "files": 2,
+    "runs_ms": [
+     18.11499999996613,
+     15.059800000017276,
+     14.932199999975637,
+     15.831400000024587,
+     15.203799999994771,
+     15.670199999931356,
+     14.438199999972312
+    ]
+   },
+   {
+    "query": "transaction_lookup",
+    "layout": "as_loaded",
+    "median_ms": 68.53830000000016,
+    "min_ms": 64.48940000007042,
+    "max_ms": 75.59130000004188,
+    "bytes_read": 2388713,
+    "files": 83,
+    "runs_ms": [
+     75.59130000004188,
+     68.53830000000016,
+     67.20419999999194,
+     66.28330000000915,
+     64.48940000007042,
+     70.1057999999648,
+     69.16269999999258
+    ]
+   },
+   {
+    "query": "transaction_lookup",
+    "layout": "compacted",
+    "median_ms": 66.36900000000878,
+    "min_ms": 63.81749999991371,
+    "max_ms": 74.70120000004954,
+    "bytes_read": 33098586,
+    "files": 2,
+    "runs_ms": [
+     69.35220000002573,
+     74.70120000004954,
+     65.648699999997,
+     66.64039999998295,
+     66.36900000000878,
+     63.81749999991371,
+     65.96790000003239
+    ]
+   },
+   {
+    "query": "transaction_lookup",
+    "layout": "z_ordered",
+    "median_ms": 35.732499999994616,
+    "min_ms": 32.760800000005474,
+    "max_ms": 45.28830000003836,
+    "bytes_read": 7704497,
+    "files": 2,
+    "runs_ms": [
+     32.760800000005474,
+     45.28830000003836,
+     34.808500000053755,
+     35.60570000001917,
+     35.732499999994616,
+     40.88459999991301,
+     37.17889999995805
+    ]
+   },
+   {
+    "query": "one_week_by_type",
+    "layout": "as_loaded",
+    "median_ms": 57.20629999996163,
+    "min_ms": 55.79330000000482,
+    "max_ms": 71.81440000010753,
+    "bytes_read": 1734133,
+    "files": 83,
+    "runs_ms": [
+     55.79330000000482,
+     61.42850000003364,
+     58.957200000008925,
+     71.81440000010753,
+     56.909499999960644,
+     57.20629999996163,
+     56.16659999998319
+    ]
+   },
+   {
+    "query": "one_week_by_type",
+    "layout": "compacted",
+    "median_ms": 14.786200000003191,
+    "min_ms": 14.204500000005282,
+    "max_ms": 16.947100000038517,
+    "bytes_read": 2287161,
+    "files": 2,
+    "runs_ms": [
+     14.347700000030272,
+     14.786200000003191,
+     14.204500000005282,
+     14.905800000065028,
+     16.947100000038517,
+     14.818799999943622,
+     14.783999999963271
+    ]
+   },
+   {
+    "query": "one_week_by_type",
+    "layout": "z_ordered",
+    "median_ms": 16.17610000005243,
+    "min_ms": 14.380400000050031,
+    "max_ms": 19.001699999989796,
+    "bytes_read": 1857762,
+    "files": 2,
+    "runs_ms": [
+     14.682799999945928,
+     17.467899999928704,
+     16.17610000005243,
+     19.001699999989796,
+     15.6154000000015,
+     17.445800000018608,
+     14.380400000050031
+    ]
+   },
+   {
+    "query": "fraud_by_category",
+    "layout": "as_loaded",
+    "median_ms": 72.21789999994144,
+    "min_ms": 68.30349999995633,
+    "max_ms": 76.22950000006767,
+    "bytes_read": 1892897,
+    "files": 83,
+    "runs_ms": [
+     68.30349999995633,
+     71.83480000003328,
+     74.13250000001881,
+     76.22950000006767,
+     68.76349999993181,
+     75.5088999999316,
+     72.21789999994144
+    ]
+   },
+   {
+    "query": "fraud_by_category",
+    "layout": "compacted",
+    "median_ms": 25.676900000007663,
+    "min_ms": 24.49150000006739,
+    "max_ms": 27.780799999959527,
+    "bytes_read": 650544,
+    "files": 2,
+    "runs_ms": [
+     25.844100000085746,
+     24.49150000006739,
+     25.78809999999976,
+     25.387199999954646,
+     24.95509999994283,
+     25.676900000007663,
+     27.780799999959527
+    ]
+   },
+   {
+    "query": "fraud_by_category",
+    "layout": "z_ordered",
+    "median_ms": 23.47250000002532,
+    "min_ms": 21.474000000011984,
+    "max_ms": 25.805000000104883,
+    "bytes_read": 1040881,
+    "files": 2,
+    "runs_ms": [
+     24.35769999999593,
+     23.47250000002532,
+     25.805000000104883,
+     24.474199999986013,
+     21.474000000011984,
+     22.73529999990842,
+     22.808000000054562
+    ]
+   },
+   {
+    "query": "daily_fraud_trend",
+    "layout": "as_loaded",
+    "median_ms": 99.48629999996683,
+    "min_ms": 92.45640000006006,
+    "max_ms": 102.21020000005865,
+    "bytes_read": 13476291,
+    "files": 83,
+    "runs_ms": [
+     102.21020000005865,
+     99.48629999996683,
+     96.67620000004717,
+     97.74829999992107,
+     99.76089999997839,
+     100.73079999995116,
+     92.45640000006006
+    ]
+   },
+   {
+    "query": "daily_fraud_trend",
+    "layout": "compacted",
+    "median_ms": 62.93510000000424,
+    "min_ms": 62.15739999993275,
+    "max_ms": 67.36300000000028,
+    "bytes_read": 9229063,
+    "files": 2,
+    "runs_ms": [
+     62.8734000000577,
+     62.33079999992697,
+     64.42519999995966,
+     67.36300000000028,
+     64.83650000006946,
+     62.93510000000424,
+     62.15739999993275
+    ]
+   },
+   {
+    "query": "daily_fraud_trend",
+    "layout": "z_ordered",
+    "median_ms": 63.86669999994865,
+    "min_ms": 60.90510000001359,
+    "max_ms": 73.74079999999594,
+    "bytes_read": 14487604,
+    "files": 2,
+    "runs_ms": [
+     73.74079999999594,
+     63.64399999995385,
+     60.90510000001359,
+     63.52330000004258,
+     63.99870000007013,
+     63.86669999994865,
+     64.01040000002922
+    ]
+   },
+   {
+    "query": "top_customers",
+    "layout": "as_loaded",
+    "median_ms": 65.77400000003308,
+    "min_ms": 63.413299999979245,
+    "max_ms": 75.71759999996175,
+    "bytes_read": 3706893,
+    "files": 83,
+    "runs_ms": [
+     75.71759999996175,
+     69.32930000004944,
+     63.5623000000578,
+     63.413299999979245,
+     67.01699999996436,
+     63.746300000047995,
+     65.77400000003308
+    ]
+   },
+   {
+    "query": "top_customers",
+    "layout": "compacted",
+    "median_ms": 49.2532000000665,
+    "min_ms": 46.9349999999622,
+    "max_ms": 75.26159999997617,
+    "bytes_read": 11686002,
+    "files": 2,
+    "runs_ms": [
+     75.26159999997617,
+     51.03489999999056,
+     49.2532000000665,
+     47.04939999999169,
+     46.9349999999622,
+     52.18560000002981,
+     49.08709999995153
+    ]
+   },
+   {
+    "query": "top_customers",
+    "layout": "z_ordered",
+    "median_ms": 17.967699999985598,
+    "min_ms": 16.95519999998396,
+    "max_ms": 27.508300000022246,
+    "bytes_read": 2638286,
+    "files": 2,
+    "runs_ms": [
+     27.508300000022246,
+     17.394299999978102,
+     19.860300000004827,
+     16.95519999998396,
+     17.967699999985598,
+     20.825100000024577,
+     17.73569999988922
+    ]
+   }
+  ],
+  "total_ms": {
+   "as_loaded": 563.292199999978,
+   "compacted": 424.6061000001191,
+   "z_ordered": 218.57299999999213
+  },
+  "silver_bytes": {
+   "as_loaded": 113631545,
+   "compacted": 70361899,
+   "z_ordered": 71218470
+  },
+  "files": {
+   "as_loaded": 83,
+   "compacted": 2,
+   "z_ordered": 2
+  },
+  "inventory_before": [
+   {
+    "layer": "bronze",
+    "table": "core_banking",
+    "files": 26,
+    "small_files": 26,
+    "bytes": 11802899,
+    "average_file_bytes": 453957.6538461539,
+    "bytes_on_disk_with_history": 11867514,
+    "versions": 26
+   },
+   {
+    "layer": "bronze",
+    "table": "card_gateway",
+    "files": 26,
+    "small_files": 26,
+    "bytes": 30238766,
+    "average_file_bytes": 1163029.4615384615,
+    "bytes_on_disk_with_history": 30306142,
+    "versions": 26
+   },
+   {
+    "layer": "bronze",
+    "table": "paysim",
+    "files": 5,
+    "small_files": 3,
+    "bytes": 61310742,
+    "average_file_bytes": 12262148.4,
+    "bytes_on_disk_with_history": 61322939,
+    "versions": 5
+   },
+   {
+    "layer": "bronze",
+    "table": "banksim",
+    "files": 26,
+    "small_files": 26,
+    "bytes": 32447298,
+    "average_file_bytes": 1247973.0,
+    "bytes_on_disk_with_history": 32500589,
+    "versions": 26
+   },
+   {
+    "layer": "bronze",
+    "table": "customers",
+    "files": 2,
+    "small_files": 2,
+    "bytes": 308500,
+    "average_file_bytes": 154250.0,
+    "bytes_on_disk_with_history": 312955,
+    "versions": 2
+   },
+   {
+    "layer": "silver",
+    "table": "transactions",
+    "files": 83,
+    "small_files": 82,
+    "bytes": 113631545,
+    "average_file_bytes": 1369054.7590361445,
+    "bytes_on_disk_with_history": 113838057,
+    "versions": 83
+   },
+   {
+    "layer": "silver",
+    "table": "quarantine",
+    "files": 52,
+    "small_files": 52,
+    "bytes": 1076049,
+    "average_file_bytes": 20693.25,
+    "bytes_on_disk_with_history": 1165751,
+    "versions": 83
+   }
+  ],
+  "inventory_after": [
+   {
+    "layer": "bronze",
+    "table": "core_banking",
+    "files": 1,
+    "small_files": 1,
+    "bytes": 6461869,
+    "average_file_bytes": 6461869.0,
+    "bytes_on_disk_with_history": 6535268,
+    "versions": 29
+   },
+   {
+    "layer": "bronze",
+    "table": "card_gateway",
+    "files": 1,
+    "small_files": 0,
+    "bytes": 17006965,
+    "average_file_bytes": 17006965.0,
+    "bytes_on_disk_with_history": 17083220,
+    "versions": 29
+   },
+   {
+    "layer": "bronze",
+    "table": "paysim",
+    "files": 5,
+    "small_files": 3,
+    "bytes": 61310742,
+    "average_file_bytes": 12262148.4,
+    "bytes_on_disk_with_history": 61322939,
+    "versions": 5
+   },
+   {
+    "layer": "bronze",
+    "table": "banksim",
+    "files": 1,
+    "small_files": 1,
+    "bytes": 16566023,
+    "average_file_bytes": 16566023.0,
+    "bytes_on_disk_with_history": 16627691,
+    "versions": 29
+   },
+   {
+    "layer": "bronze",
+    "table": "customers",
+    "files": 2,
+    "small_files": 2,
+    "bytes": 308500,
+    "average_file_bytes": 154250.0,
+    "bytes_on_disk_with_history": 312955,
+    "versions": 2
+   },
+   {
+    "layer": "silver",
+    "table": "transactions",
+    "files": 2,
+    "small_files": 1,
+    "bytes": 71275458,
+    "average_file_bytes": 35637729.0,
+    "bytes_on_disk_with_history": 71504907,
+    "versions": 86
+   },
+   {
+    "layer": "silver",
+    "table": "quarantine",
+    "files": 1,
+    "small_files": 1,
+    "bytes": 508495,
+    "average_file_bytes": 508495.0,
+    "bytes_on_disk_with_history": 611323,
+    "versions": 86
+   }
+  ],
+  "recommendations": [
+   {
+    "kind": "file_compaction",
+    "target": "bronze.core_banking",
+    "action": "Compact 26 files to about 1",
+    "evidence": "26 of 26 files are below 16 MB; average 0.45 MB"
+   },
+   {
+    "kind": "file_compaction",
+    "target": "bronze.card_gateway",
+    "action": "Compact 26 files to about 1",
+    "evidence": "26 of 26 files are below 16 MB; average 1.16 MB"
+   },
+   {
+    "kind": "file_compaction",
+    "target": "bronze.banksim",
+    "action": "Compact 26 files to about 1",
+    "evidence": "26 of 26 files are below 16 MB; average 1.25 MB"
+   },
+   {
+    "kind": "file_compaction",
+    "target": "silver.transactions",
+    "action": "Compact 83 files to about 2",
+    "evidence": "82 of 83 files are below 16 MB; average 1.37 MB"
+   },
+   {
+    "kind": "file_compaction",
+    "target": "silver.quarantine",
+    "action": "Compact 52 files to about 1",
+    "evidence": "52 of 52 files are below 16 MB; average 0.02 MB"
+   },
+   {
+    "kind": "partitioning",
+    "target": "silver.transactions",
+    "action": "Do not partition yet",
+    "evidence": "Largest table is 114 MB; partitions would create small files"
+   },
+   {
+    "kind": "incremental_processing",
+    "target": "stage gold",
+    "action": "Optimise this stage first",
+    "evidence": "78% of processing time in the last five runs"
+   }
+  ]
+ },
+ "limitations": [
+  "Warm operating-system file cache; cold-disk behaviour was not measured.",
+  "About 1.7 million rows; benefits differ at other scales.",
+  "Compression changes from Snappy to ZSTD together with the layout, so the storage reduction combines both effects."
+ ],
+ "recorded_at": "2026-12-31T19:54:19+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}

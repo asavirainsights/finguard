@@ -28,12 +28,16 @@ if label != "Any":
 if period != "All":
     where.append("s.data_split IN ('test','live')" if period.startswith("Unseen") else "s.data_split = 'live'")
 condition = " AND ".join(where)
-joins = """FROM fact_transactions f JOIN transaction_scores s USING (transaction_key) JOIN dim_customer c USING (customer_key)
-           JOIN dim_merchant m USING (merchant_key) JOIN dim_payment_method p USING (payment_method_key) JOIN dim_location l USING (location_key)"""
-rows = data.warehouse(f"""SELECT f.transaction_id, f.event_ts, c.customer_id, p.transaction_type, p.channel, coalesce(m.category, 'unknown') AS category, f.amount::DOUBLE AS amount,
+rows = data.warehouse(f"""WITH matching AS (
+        SELECT f.transaction_key, s.fraud_probability AS p, count(*) OVER () AS matches
+        FROM fact_transactions f JOIN transaction_scores s USING (transaction_key) {"JOIN dim_customer c USING (customer_key)" if text else ""}
+        WHERE {condition} ORDER BY p DESC, f.transaction_key LIMIT 300)
+    SELECT f.transaction_id, f.event_ts, c.customer_id, p.transaction_type, p.channel, coalesce(m.category, 'unknown') AS category, f.amount::DOUBLE AS amount,
     s.fraud_probability::DOUBLE AS probability, s.risk_score, s.risk_category, CASE WHEN f.is_fraud_label THEN 'Fraud' ELSE 'Legitimate' END AS label, s.data_split,
-    f.transaction_key, f.status, f.currency, f.balance_before::DOUBLE AS balance_before, l.city, c.home_city, f.source_system, m.merchant_id, f.device_id, count(*) OVER () AS matches
-    {joins} WHERE {condition} ORDER BY s.fraud_probability DESC, f.transaction_key LIMIT 300""", tuple(params))
+    f.transaction_key, f.status, f.currency, f.balance_before::DOUBLE AS balance_before, l.city, c.home_city, f.source_system, m.merchant_id, f.device_id, k.matches
+    FROM matching k JOIN fact_transactions f USING (transaction_key) JOIN transaction_scores s USING (transaction_key) JOIN dim_customer c USING (customer_key)
+    JOIN dim_merchant m USING (merchant_key) JOIN dim_payment_method p USING (payment_method_key) JOIN dim_location l USING (location_key)
+    ORDER BY s.fraud_probability DESC, f.transaction_key""", tuple(params))
 matches = int(rows.matches.iloc[0]) if len(rows) else 0
 st.markdown(f"**{matches:,} matching transactions.** Showing the {len(rows)} with the highest probability. Select a row for details.")
 if rows.empty:
