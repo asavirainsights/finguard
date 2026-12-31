@@ -11,7 +11,7 @@
    "schema": 0.1,
    "distribution": 0.1
   },
-  "drops": 26
+  "drops": 27
  },
  "results": {
   "scores": [
@@ -30,26 +30,26 @@
    {
     "source": "card_gateway",
     "layer": "bronze",
-    "score": 99.40372708258245,
-    "rows": 349577
+    "score": 99.40129731119718,
+    "rows": 363401
    },
    {
     "source": "card_gateway",
     "layer": "silver",
-    "score": 99.92663736612825,
-    "rows": 344942
+    "score": 99.92988722574881,
+    "rows": 358402
    },
    {
     "source": "core_banking",
     "layer": "bronze",
-    "score": 99.47623874561997,
-    "rows": 129207
+    "score": 99.53553925496963,
+    "rows": 134596
    },
    {
     "source": "core_banking",
     "layer": "silver",
-    "score": 99.84151991032053,
-    "rows": 127328
+    "score": 99.86897846645495,
+    "rows": 132800
    },
    {
     "source": "paysim",
@@ -68,42 +68,42 @@
    {
     "layer": "bronze",
     "check_name": "completeness",
-    "pass_rate": 0.9993175419395802
+    "pass_rate": 0.9993140018915777
    },
    {
     "layer": "bronze",
     "check_name": "distribution",
-    "pass_rate": 0.9949499554590518
+    "pass_rate": 0.9959059919417226
    },
    {
     "layer": "bronze",
     "check_name": "schema",
-    "pass_rate": 0.9861879260794012
+    "pass_rate": 0.9865712042442023
    },
    {
     "layer": "bronze",
     "check_name": "timeliness",
-    "pass_rate": 0.9939149255631299
+    "pass_rate": 0.9940732470392855
    },
    {
     "layer": "bronze",
     "check_name": "uniqueness",
-    "pass_rate": 0.9940077362652052
+    "pass_rate": 0.9939316903515483
    },
    {
     "layer": "bronze",
     "check_name": "validity",
-    "pass_rate": 0.9923869636412245
+    "pass_rate": 0.9924236491384486
    },
    {
     "layer": "silver",
     "check_name": "completeness",
-    "pass_rate": 0.9998581320007622
+    "pass_rate": 0.99985749243692
    },
    {
     "layer": "silver",
     "check_name": "distribution",
-    "pass_rate": 0.9949541985491979
+    "pass_rate": 0.9959063240434772
    },
    {
     "layer": "silver",
@@ -113,7 +113,7 @@
    {
     "layer": "silver",
     "check_name": "timeliness",
-    "pass_rate": 0.9957693692167616
+    "pass_rate": 0.9957919552444819
    },
    {
     "layer": "silver",
@@ -126,21 +126,21 @@
     "pass_rate": 1.0
    }
   ],
-  "injected_invalid_records": 3632,
-  "invalid_records_caught": 3632,
+  "injected_invalid_records": 3755,
+  "invalid_records_caught": 3755,
   "valid_records_wrongly_rejected": 0,
-  "redelivered_copies": 2869,
-  "copies_removed": 2869,
+  "redelivered_copies": 3022,
+  "copies_removed": 3022,
   "quarantine_reasons": {
-   "DUPLICATE_IN_BATCH": 1983,
-   "DUPLICATE_OF_EARLIER_BATCH": 886,
-   "INVALID_TIMESTAMP": 545,
-   "NEGATIVE_AMOUNT": 534,
-   "INVALID_AMOUNT": 525,
-   "FUTURE_TIMESTAMP": 520,
-   "UNKNOWN_TYPE": 517,
-   "MISSING_AMOUNT": 511,
-   "MISSING_CUSTOMER": 493
+   "DUPLICATE_IN_BATCH": 2174,
+   "DUPLICATE_OF_EARLIER_BATCH": 848,
+   "MISSING_AMOUNT": 558,
+   "INVALID_TIMESTAMP": 556,
+   "INVALID_AMOUNT": 547,
+   "FUTURE_TIMESTAMP": 541,
+   "UNKNOWN_TYPE": 536,
+   "NEGATIVE_AMOUNT": 527,
+   "MISSING_CUSTOMER": 508
   }
  },
  "limitations": [
@@ -148,7 +148,7 @@
   "Errors were injected into the synthetic sources only; the public datasets are already clean.",
   "Quarantined records are removed, not corrected, so part of the improvement is exclusion."
  ],
- "recorded_at": "2026-12-31T19:50:26+00:00",
+ "recorded_at": "2026-12-31T20:14:55+00:00",
  "machine": {
   "logical_cpus": 4,
   "ram_gb": 7.9,
