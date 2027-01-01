@@ -56,5 +56,6 @@ Other limits are in [limitations](limitations.md).
 
 The repository is public at https://github.com/asavirainsights/finguard. GitHub Actions runs all tests on Linux and Windows after every push.
 
-1. Choose a licence. None is set, so others currently have no right to reuse the code.
-2. Keep `data/` out of the repository except `data/sample`. `.gitignore` already does this.
+The code is under the MIT licence; PaySim and BankSim keep their own licences.
+
+Keep `data/` out of the repository except `data/sample`. `.gitignore` already does this.

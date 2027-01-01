@@ -87,6 +87,10 @@ The demo uses the small [sample dataset](data/sample/README.md). To reproduce th
 | [Cloud migration](docs/cloud-migration.md) | Snowflake and Azure preparation, **never run on either** |
 | [Demonstration guide](docs/demo-guide.md), [video script](docs/video-script.md), [handover](docs/handover.md) | Presenting the project |
 
+## Licence
+
+The code is under the [MIT licence](LICENSE). PaySim and BankSim keep their own licences, listed below.
+
 ## Data credits
 
 - **PaySim:** E. A. Lopez-Rojas, A. Elmir, S. Axelsson, "PaySim: A financial mobile money simulator for fraud detection", EMSS 2016. [Kaggle](https://www.kaggle.com/datasets/ealaxi/paysim1), CC BY-SA 4.0. A 10% sample is used.
