@@ -20,7 +20,7 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: requirements.txt
-      - run: python -m pip install --only-binary :all: -r requirements.txt
+      - run: "python -m pip install --only-binary :all: -r requirements.txt"
       - run: python -m pip install --no-deps -e .
       - run: ruff check src tests dashboard
       - run: python -m pytest
