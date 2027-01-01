@@ -46,3 +46,11 @@ def bootstrap_ci(y, p, metric, rounds: int = 200, seed: int = 0) -> tuple[float,
         i = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
         values.append(metric(y[i], p[i]))
     return float(np.quantile(values, 0.025)), float(np.quantile(values, 0.975))
+
+
+def pr_curve(y: np.ndarray, p: np.ndarray, points: int = 200) -> dict[str, list[float]]:
+    """Curve for plotting, sampled evenly over recall. Sampling evenly over rows would leave almost
+    no points where the frauds are, because nearly all rows are legitimate."""
+    precision, recall, _ = precision_recall_curve(y, p)
+    pick = np.unique(np.searchsorted(-recall, -np.linspace(1, 0, points)).clip(0, len(recall) - 1))
+    return {"precision": precision[pick].round(4).tolist(), "recall": recall[pick].round(4).tolist()}

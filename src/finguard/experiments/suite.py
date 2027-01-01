@@ -71,6 +71,7 @@ def e1_algorithms(settings: Settings, seeds=(42, 43, 44)) -> dict:
     for name in MODEL_NAMES:
         summary[name] = {m: {"mean": statistics.mean(r[name]["test"][m] for r in runs), "sd": statistics.stdev(r[name]["test"][m] for r in runs)} for m in METRICS}
         summary[name]["pr_auc_ci95_first_seed"] = runs[0][name]["test_pr_auc_ci"]
+        summary[name]["pr_curve_first_seed"] = runs[0][name]["pr_curve"]
         summary[name]["fit_seconds"] = statistics.mean(r[name]["fit_seconds"] for r in runs)
         summary[name]["microseconds_per_transaction"] = statistics.mean(r[name]["microseconds_per_transaction"] for r in runs)
         summary[name]["confusion_first_seed"] = {k: runs[0][name]["test"][k] for k in ("tp", "fp", "fn", "tn")}
@@ -86,7 +87,7 @@ def e1_algorithms(settings: Settings, seeds=(42, 43, 44)) -> dict:
         c = runs[0][n]["pr_curve"]
         axes[1].plot(c["recall"], c["precision"], color=color, lw=2, label=LABELS[n])
     axes[1].set(title="Precision-recall curves, test period", xlabel="Recall", ylabel="Precision", ylim=(0, 1.02))
-    axes[1].legend()
+    axes[1].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3)
     figure(fig, "e1_algorithms")
     return save("e1", "Which algorithm detects fraud best on unseen, later transactions?",
                 "Five models, identical features and chronological split per domain (60/20/20). F1 threshold chosen on validation, metrics on test. Three model seeds; bootstrap interval over test rows.",

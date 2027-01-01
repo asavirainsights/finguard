@@ -10,11 +10,11 @@ import joblib
 import numpy as np
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import average_precision_score, precision_recall_curve
+from sklearn.metrics import average_precision_score
 
 from finguard.config import Settings
 from finguard.ml.data import DOMAINS, FEATURES, Dataset, load_dataset, split_boundaries
-from finguard.ml.evaluate import best_f1_threshold, bootstrap_ci, evaluate, recall_threshold
+from finguard.ml.evaluate import best_f1_threshold, bootstrap_ci, evaluate, pr_curve, recall_threshold
 from finguard.ml.models import MODEL_NAMES, FraudModel
 from finguard.ml.score import Scorer, current_path, score_new
 from finguard.storage.warehouse import DuckDBWarehouse, sql
@@ -49,14 +49,12 @@ def compare(data: Dataset, seed: int) -> tuple[dict, dict]:
         p_test = model.scores(test.X)
         predict_s = time.perf_counter() - t0
         cut = best_f1_threshold(val.y, p_val)
-        curve = precision_recall_curve(test.y, p_test)
-        pick = np.unique(np.linspace(0, len(curve[0]) - 1, 200).astype(int))
         results[name] = {
             "fit_seconds": fit_s, "microseconds_per_transaction": 1e6 * predict_s / len(test.y),
             "validation": evaluate(val.y, p_val, cut), "test": evaluate(test.y, p_test, cut),
             "test_pr_auc_ci": bootstrap_ci(test.y, p_test, average_precision_score, 100),
             "by_domain": {d: evaluate(test.y[test.domain == d], p_test[test.domain == d], cut) for d in DOMAINS if (test.domain == d).any()},
-            "pr_curve": {"precision": curve[0][pick].round(4).tolist(), "recall": curve[1][pick].round(4).tolist()},
+            "pr_curve": pr_curve(test.y, p_test),
         }
         fitted[name] = model
         log.info("%s: validation PR-AUC %.3f, test PR-AUC %.3f, F1 %.3f (%.0fs)", name, results[name]["validation"]["pr_auc"],
