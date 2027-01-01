@@ -1,0 +1,496 @@
+{
+ "experiment": "e8",
+ "question": "What happens to detection when legitimate customer behaviour drifts, and does retraining help?",
+ "method": "A model trained on one simulated bank is applied to a second bank whose legitimate purchases cost more or move online. PSI compares feature distributions. Retraining adds the first half of the shifted period.",
+ "configuration": {
+  "seeds": [
+   100,
+   200,
+   300
+  ],
+  "customers": 700,
+  "weeks": 10,
+  "conditions": {
+   "no drift": {},
+   "amounts x1.5": {
+    "amount_scale": 1.5
+   },
+   "amounts x2.5": {
+    "amount_scale": 2.5
+   },
+   "30% move online": {
+    "online_shift": 0.3
+   },
+   "60% move online": {
+    "online_shift": 0.6
+   },
+   "amounts x2.5 + 60% online": {
+    "amount_scale": 2.5,
+    "online_shift": 0.6
+   }
+  }
+ },
+ "results": {
+  "table": [
+   {
+    "condition": "no drift",
+    "max_psi": 0.00928779426212757,
+    "features_above_0_25": 0,
+    "precision": {
+     "mean": 0.8694835142434898,
+     "sd": 0.06406412030081376
+    },
+    "recall": {
+     "mean": 0.7997289399342249,
+     "sd": 0.023015120979337323
+    },
+    "f1": {
+     "mean": 0.8328493319460996,
+     "sd": 0.04129483150724438
+    },
+    "roc_auc": {
+     "mean": 0.9918646458865695,
+     "sd": 0.00258943521969082
+    },
+    "pr_auc": {
+     "mean": 0.8893285273590859,
+     "sd": 0.03227930706385455
+    },
+    "retrained_pr_auc": {
+     "mean": 0.9191264137709537,
+     "sd": 0.01668388509757854
+    }
+   },
+   {
+    "condition": "amounts x1.5",
+    "max_psi": 0.07814079182391263,
+    "features_above_0_25": 0,
+    "precision": {
+     "mean": 0.8243416727169917,
+     "sd": 0.0924380860747688
+    },
+    "recall": {
+     "mean": 0.784904534522355,
+     "sd": 0.012332333830538961
+    },
+    "f1": {
+     "mean": 0.8025852378387444,
+     "sd": 0.045630595208942776
+    },
+    "roc_auc": {
+     "mean": 0.9902078653433278,
+     "sd": 0.0029428460499789275
+    },
+    "pr_auc": {
+     "mean": 0.8678508796216163,
+     "sd": 0.034510641358747624
+    },
+    "retrained_pr_auc": {
+     "mean": 0.8944216613051884,
+     "sd": 0.018183113021913215
+    }
+   },
+   {
+    "condition": "amounts x2.5",
+    "max_psi": 0.39161893276300647,
+    "features_above_0_25": 3,
+    "precision": {
+     "mean": 0.7540253326876886,
+     "sd": 0.09308986676954088
+    },
+    "recall": {
+     "mean": 0.7688947331882471,
+     "sd": 0.026861118878156915
+    },
+    "f1": {
+     "mean": 0.7585546887857543,
+     "sd": 0.03951111807154208
+    },
+    "roc_auc": {
+     "mean": 0.9882867080423948,
+     "sd": 0.0023376288392623636
+    },
+    "pr_auc": {
+     "mean": 0.8360952879891811,
+     "sd": 0.03607779004296051
+    },
+    "retrained_pr_auc": {
+     "mean": 0.8694139539339568,
+     "sd": 0.021974775332279765
+    }
+   },
+   {
+    "condition": "30% move online",
+    "max_psi": 0.2213717329547703,
+    "features_above_0_25": 0,
+    "precision": {
+     "mean": 0.8732946648517695,
+     "sd": 0.05430319993817349
+    },
+    "recall": {
+     "mean": 0.7810719183289614,
+     "sd": 0.014387655258029755
+    },
+    "f1": {
+     "mean": 0.8243443908735031,
+     "sd": 0.03217626893303333
+    },
+    "roc_auc": {
+     "mean": 0.9893722196697479,
+     "sd": 0.004018448804546535
+    },
+    "pr_auc": {
+     "mean": 0.8770704801890944,
+     "sd": 0.03715037086465686
+    },
+    "retrained_pr_auc": {
+     "mean": 0.9096235899832825,
+     "sd": 0.019494730094403296
+    }
+   },
+   {
+    "condition": "60% move online",
+    "max_psi": 0.7119439075581343,
+    "features_above_0_25": 4,
+    "precision": {
+     "mean": 0.8690402037261313,
+     "sd": 0.06884069418761579
+    },
+    "recall": {
+     "mean": 0.7681789985786491,
+     "sd": 0.01754587844962796
+    },
+    "f1": {
+     "mean": 0.8150372886832504,
+     "sd": 0.03970242782387612
+    },
+    "roc_auc": {
+     "mean": 0.9875428787914167,
+     "sd": 0.004734947652390434
+    },
+    "pr_auc": {
+     "mean": 0.8750848504038556,
+     "sd": 0.039793878282347164
+    },
+    "retrained_pr_auc": {
+     "mean": 0.9094284193065761,
+     "sd": 0.024296430966549983
+    }
+   },
+   {
+    "condition": "amounts x2.5 + 60% online",
+    "max_psi": 0.7119439075581343,
+    "features_above_0_25": 7,
+    "precision": {
+     "mean": 0.7530118533521983,
+     "sd": 0.1135008337465956
+    },
+    "recall": {
+     "mean": 0.7427527830454234,
+     "sd": 0.03276726432235534
+    },
+    "f1": {
+     "mean": 0.7437517833998893,
+     "sd": 0.04617749722044895
+    },
+    "roc_auc": {
+     "mean": 0.9815372133971253,
+     "sd": 0.005257559484225021
+    },
+    "pr_auc": {
+     "mean": 0.8187205577204107,
+     "sd": 0.04120255589133468
+    },
+    "retrained_pr_auc": {
+     "mean": 0.8643490655285756,
+     "sd": 0.030033991189798003
+    }
+   }
+  ],
+  "runs": [
+   {
+    "seed": 100,
+    "condition": "no drift",
+    "max_psi": 0.007932950641737907,
+    "max_psi_feature": "balance_before",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.943127962085308,
+     "recall": 0.8257261410788381,
+     "f1": 0.8805309734513272,
+     "roc_auc": 0.9931134451035944,
+     "pr_auc": 0.9251130865215551
+    },
+    "retrained_pr_auc": 0.938384388349561
+   },
+   {
+    "seed": 100,
+    "condition": "amounts x1.5",
+    "max_psi": 0.07488895283212336,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.9271844660194175,
+     "recall": 0.7925311203319502,
+     "f1": 0.854586129753915,
+     "roc_auc": 0.9915994357033173,
+     "pr_auc": 0.9055195904130451
+    },
+    "retrained_pr_auc": 0.9139912975931627
+   },
+   {
+    "seed": 100,
+    "condition": "amounts x2.5",
+    "max_psi": 0.38672767771434163,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 3,
+    "stale": {
+     "precision": 0.8511627906976744,
+     "recall": 0.7593360995850622,
+     "f1": 0.8026315789473684,
+     "roc_auc": 0.9896393915490854,
+     "pr_auc": 0.8773448032289627
+    },
+    "retrained_pr_auc": 0.885650933649749
+   },
+   {
+    "seed": 100,
+    "condition": "30% move online",
+    "max_psi": 0.22228833383966673,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.927536231884058,
+     "recall": 0.7966804979253111,
+     "f1": 0.8571428571428571,
+     "roc_auc": 0.9918196817721436,
+     "pr_auc": 0.913978915376377
+    },
+    "retrained_pr_auc": 0.932074670831381
+   },
+   {
+    "seed": 100,
+    "condition": "60% move online",
+    "max_psi": 0.7107076489679423,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 4,
+    "stale": {
+     "precision": 0.9405940594059405,
+     "recall": 0.7883817427385892,
+     "f1": 0.8577878103837472,
+     "roc_auc": 0.9902788344403008,
+     "pr_auc": 0.9168991085403118
+    },
+    "retrained_pr_auc": 0.9372600520582429
+   },
+   {
+    "seed": 100,
+    "condition": "amounts x2.5 + 60% online",
+    "max_psi": 0.7107076489679423,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 7,
+    "stale": {
+     "precision": 0.8756218905472637,
+     "recall": 0.7302904564315352,
+     "f1": 0.7963800904977374,
+     "roc_auc": 0.9855361051860219,
+     "pr_auc": 0.8657279596581593
+    },
+    "retrained_pr_auc": 0.8883529982338911
+   },
+   {
+    "seed": 200,
+    "condition": "no drift",
+    "max_psi": 0.009884459623622633,
+    "max_psi_feature": "balance_before",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.8387096774193549,
+     "recall": 0.7819548872180451,
+     "f1": 0.8093385214007782,
+     "roc_auc": 0.9935930212659476,
+     "pr_auc": 0.88046689884427
+    },
+    "retrained_pr_auc": 0.9090503993051914
+   },
+   {
+    "seed": 200,
+    "condition": "amounts x1.5",
+    "max_psi": 0.07154431817570421,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.7976653696498055,
+     "recall": 0.7706766917293233,
+     "f1": 0.7839388145315488,
+     "roc_auc": 0.9921968505117569,
+     "pr_auc": 0.8602764326392007
+    },
+    "retrained_pr_auc": 0.878049157616568
+   },
+   {
+    "seed": 200,
+    "condition": "amounts x2.5",
+    "max_psi": 0.3794341183752231,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 3,
+    "stale": {
+     "precision": 0.7453183520599251,
+     "recall": 0.7481203007518797,
+     "f1": 0.7467166979362102,
+     "roc_auc": 0.9896332835113294,
+     "pr_auc": 0.8205168214574274
+    },
+    "retrained_pr_auc": 0.8444087498253284
+   },
+   {
+    "seed": 200,
+    "condition": "30% move online",
+    "max_psi": 0.22128581611638606,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.8734177215189873,
+     "recall": 0.7781954887218046,
+     "f1": 0.8230616302186878,
+     "roc_auc": 0.9915624859439391,
+     "pr_auc": 0.8775497148533264
+    },
+    "retrained_pr_auc": 0.8969816357716185
+   },
+   {
+    "seed": 200,
+    "condition": "60% move online",
+    "max_psi": 0.7146297733287816,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 4,
+    "stale": {
+     "precision": 0.8632478632478633,
+     "recall": 0.7593984962406015,
+     "f1": 0.808,
+     "roc_auc": 0.990274369138138,
+     "pr_auc": 0.870677073175128
+    },
+    "retrained_pr_auc": 0.8924520929251077
+   },
+   {
+    "seed": 200,
+    "condition": "amounts x2.5 + 60% online",
+    "max_psi": 0.7146297733287816,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 7,
+    "stale": {
+     "precision": 0.7318007662835249,
+     "recall": 0.7180451127819549,
+     "f1": 0.7248576850094877,
+     "roc_auc": 0.9834935961232931,
+     "pr_auc": 0.801571283104542
+    },
+    "retrained_pr_auc": 0.8306699444318589
+   },
+   {
+    "seed": 300,
+    "condition": "no drift",
+    "max_psi": 0.01004597252102217,
+    "max_psi_feature": "merchant_tx_7d",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.8266129032258065,
+     "recall": 0.7915057915057915,
+     "f1": 0.8086785009861933,
+     "roc_auc": 0.9888874712901664,
+     "pr_auc": 0.8624055967114324
+    },
+    "retrained_pr_auc": 0.9099444536581089
+   },
+   {
+    "seed": 300,
+    "condition": "amounts x1.5",
+    "max_psi": 0.08798910446391033,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.7481751824817519,
+     "recall": 0.7915057915057915,
+     "f1": 0.7692307692307693,
+     "roc_auc": 0.9868273098149093,
+     "pr_auc": 0.8377566158126032
+    },
+    "retrained_pr_auc": 0.8912245287058345
+   },
+   {
+    "seed": 300,
+    "condition": "amounts x2.5",
+    "max_psi": 0.40869500219945465,
+    "max_psi_feature": "amount",
+    "features_above_0_25": 3,
+    "stale": {
+     "precision": 0.6655948553054662,
+     "recall": 0.7992277992277992,
+     "f1": 0.7263157894736841,
+     "roc_auc": 0.9855874490667696,
+     "pr_auc": 0.8104242392811533
+    },
+    "retrained_pr_auc": 0.8781821783267931
+   },
+   {
+    "seed": 300,
+    "condition": "30% move online",
+    "max_psi": 0.2205410489082581,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 0,
+    "stale": {
+     "precision": 0.8189300411522634,
+     "recall": 0.7683397683397684,
+     "f1": 0.7928286852589642,
+     "roc_auc": 0.9847344912931609,
+     "pr_auc": 0.8396828103375799
+    },
+    "retrained_pr_auc": 0.8998144633468482
+   },
+   {
+    "seed": 300,
+    "condition": "60% move online",
+    "max_psi": 0.7104943003776789,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 4,
+    "stale": {
+     "precision": 0.8032786885245902,
+     "recall": 0.7567567567567568,
+     "f1": 0.779324055666004,
+     "roc_auc": 0.9820754327958112,
+     "pr_auc": 0.8376783694961273
+    },
+    "retrained_pr_auc": 0.8985731129363779
+   },
+   {
+    "seed": 300,
+    "condition": "amounts x2.5 + 60% online",
+    "max_psi": 0.7104943003776789,
+    "max_psi_feature": "is_online",
+    "features_above_0_25": 7,
+    "stale": {
+     "precision": 0.6516129032258065,
+     "recall": 0.7799227799227799,
+     "f1": 0.7100175746924429,
+     "roc_auc": 0.9755819388820608,
+     "pr_auc": 0.7888624303985309
+    },
+    "retrained_pr_auc": 0.8740242539199768
+   }
+  ]
+ },
+ "limitations": [
+  "Only legitimate behaviour drifts; fraud amounts stay the same.",
+  "Small simulated banks, so the variation between seeds is large.",
+  "Retraining assumes that labels for the shifted period are already available.",
+  "Retraining also adds data. It helps by a similar amount without drift, so most of its gain is not adaptation to drift."
+ ],
+ "recorded_at": "2027-01-01T10:57:40+00:00",
+ "machine": {
+  "logical_cpus": 4,
+  "ram_gb": 7.9,
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9"
+ }
+}

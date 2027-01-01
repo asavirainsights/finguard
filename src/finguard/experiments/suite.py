@@ -147,14 +147,17 @@ def e2_imbalance(settings: Settings, seeds=(1, 2, 3)) -> dict:
                 ["One model family.", "Legitimate training rows are capped at 150,000 without reweighting, so even the 'none' strategy trains on more fraud than occurs in reality. This is why its precision at 0.5 rises when frauds are removed."])
 
 
-def _timed_refresh(con, lake, ws, batches, repeats: int) -> tuple[float, int]:
-    """Median time of repeating the same refresh. Repeating is valid because a refresh is idempotent."""
-    times, rows = [], 0
+def _timed_pair(con, lake, ws, batches, repeats: int) -> dict:
+    """Median times of an incremental refresh and a rebuild. The two alternate, so a change in machine load
+    affects both. Repeating is valid because a refresh is idempotent."""
+    times, rows = {"incremental": [], "rebuild": []}, {}
     for _ in range(repeats):
-        t0 = time.perf_counter()
-        rows = gold.refresh(con, lake, ws, batches)["rows"]
-        times.append(time.perf_counter() - t0)
-    return statistics.median(times), rows
+        for name, scope in (("incremental", batches), ("rebuild", None)):
+            t0 = time.perf_counter()
+            rows[name] = gold.refresh(con, lake, ws, scope)["rows"]
+            times[name].append(time.perf_counter() - t0)
+    return {"recomputed_rows": rows["incremental"], "total_rows": rows["rebuild"], "incremental_s": statistics.median(times["incremental"]),
+            "rebuild_s": statistics.median(times["rebuild"]), "runs_s": times}
 
 
 def e3_incremental(settings: Settings, drops: int = 9, repeats: int = 3) -> dict:
@@ -170,10 +173,8 @@ def e3_incremental(settings: Settings, drops: int = 9, repeats: int = 3) -> dict
             files = pipeline.ops.query("SELECT batch_id, rows_silver FROM files WHERE drop_date=?", (drop,))
             clean = fingerprint(ws)
             with pipeline.warehouse.connect() as con:
-                incremental, touched = _timed_refresh(con, pipeline.lake, ws, [f["batch_id"] for f in files], repeats)
-                rebuild, total = _timed_refresh(con, pipeline.lake, ws, None, repeats)
-            rows.append({"drop": drop, "new_rows": sum(f["rows_silver"] or 0 for f in files), "recomputed_rows": touched, "total_rows": total,
-                         "incremental_s": incremental, "rebuild_s": rebuild, "identical": fingerprint(ws) == clean})
+                timing = _timed_pair(con, pipeline.lake, ws, [f["batch_id"] for f in files], repeats)
+            rows.append({"drop": drop, "new_rows": sum(f["rows_silver"] or 0 for f in files), **timing, "identical": fingerprint(ws) == clean})
         results[arm] = {"drops": rows, "incremental_total_s": sum(r["incremental_s"] for r in rows), "rebuild_total_s": sum(r["rebuild_s"] for r in rows),
                         "all_identical": all(r["identical"] for r in rows)}
         pipeline.ops.close()
@@ -191,7 +192,7 @@ def e3_incremental(settings: Settings, drops: int = 9, repeats: int = 3) -> dict
     axes[1].set_title(f"Last drop at full scale ({full['total_rows'] / 1e6:.2f}M rows)")
     figure(fig, "e3_incremental")
     return save("e3", "How much time does incremental Gold loading save, and is the result identical to a rebuild?",
-                "After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.",
+                "After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each in alternating order (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.",
                 {"drops": drops, "repeats": repeats, "customers": 2500, "sources": "synthetic bank only; full scale uses all sources"}, results,
                 ["Measures the Gold stage only; Bronze and Silver are always incremental.", "The customer histories of all affected customers must still be read, so the saving is small for small tables.",
                  "The last full-scale drop contains only the generated bank's feeds, which favours incremental loading."])
@@ -207,14 +208,14 @@ def _full_scale(settings: Settings, repeats: int) -> dict:
     summary = "SELECT count(*), sum(amount), bit_xor(hash(f)) FROM fact_transactions f"
     with warehouse.connect() as con:
         before = con.execute(summary).fetchall()
-        incremental, touched = _timed_refresh(con, pipeline.lake, settings, [f["batch_id"] for f in files], repeats)
+        batches = [f["batch_id"] for f in files]
+        gold.refresh(con, pipeline.lake, settings, batches)
         middle = con.execute(summary).fetchall()
-        rebuild, total = _timed_refresh(con, pipeline.lake, settings, None, repeats)
+        timing = _timed_pair(con, pipeline.lake, settings, batches, repeats)
         identical = before == middle == con.execute(summary).fetchall()
     pipeline.ops.close()
     shutil.rmtree(warehouse.path.parent, ignore_errors=True)
-    return {"drop": last, "new_rows": sum(f["rows_silver"] or 0 for f in files), "recomputed_rows": touched, "total_rows": total,
-            "incremental_s": incremental, "rebuild_s": rebuild, "identical": identical}
+    return {"drop": last, "new_rows": sum(f["rows_silver"] or 0 for f in files), **timing, "identical": identical}
 
 
 class AppendOnlyStorage(DeltaLakeStorage):
@@ -281,7 +282,7 @@ def e4_reliability(settings: Settings, trials: int = 45, seed: int = 7) -> dict:
     bars = [("Idempotent: transient error", summary("idempotent", "transient")), ("Idempotent: crash", summary("idempotent", "crash")),
             ("Idempotent: process killed", summary("idempotent", "kill")), ("Append-only control: crash", summary("append_only"))]
     barh(ax, [b[0] for b in bars], [100 * b[1]["recovered"] / b[1]["trials"] for b in bars], fmt="{:.0f}%")
-    ax.set(title="Trials ending in exactly the undisturbed state", xlabel="Percent of trials")
+    ax.set(title="Trials ending in exactly the undisturbed state", xlabel="Percent of trials", xticks=range(0, 101, 20))
     figure(fig, "e4_reliability")
     return save("e4", "Does the pipeline recover from failures without losing or duplicating transactions?",
                 "One fault per trial at a random pipeline point, then a normal restart. Recovery means Silver and Gold content hashes equal an undisturbed run. The control arm appends instead of replacing batches.",
@@ -447,6 +448,21 @@ def feature_psi(reference: np.ndarray, current: np.ndarray, bins: int = 10) -> d
     return out
 
 
+def plot_e8(table: list[dict]) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3.8))
+    x = np.arange(len(table))
+    axes[0].bar(x - 0.18, [t["pr_auc"]["mean"] for t in table], 0.33, yerr=[t["pr_auc"]["sd"] for t in table], color=ORANGE, label="Original model", error_kw={"elinewidth": 1})
+    axes[0].bar(x + 0.18, [t["retrained_pr_auc"]["mean"] for t in table], 0.33, yerr=[t["retrained_pr_auc"]["sd"] for t in table], color=BLUE, label="Retrained after drift", error_kw={"elinewidth": 1})
+    axes[0].set(title="PR-AUC under data drift", ylim=(0, 1.05))
+    axes[1].bar(x, [t["precision"]["mean"] for t in table], 0.5, yerr=[t["precision"]["sd"] for t in table], color=ORANGE, error_kw={"elinewidth": 1})
+    axes[1].set(title="Precision of the original model at its fixed threshold", ylim=(0, 1.05))
+    for ax in axes:
+        ax.set_xticks(x, [t["condition"].replace(" + ", "\n+ ").replace("move ", "move\n").replace("amounts ", "amounts\n", 1) for t in table], fontsize=8)
+        ax.grid(axis="x", visible=False)
+    axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
+    figure(fig, "e8_drift")
+
+
 def e8_drift(settings: Settings, seeds=(100, 200, 300)) -> dict:
     conditions = {"no drift": {}, "amounts x1.5": {"amount_scale": 1.5}, "amounts x2.5": {"amount_scale": 2.5}, "30% move online": {"online_shift": 0.3},
                   "60% move online": {"online_shift": 0.6}, "amounts x2.5 + 60% online": {"amount_scale": 2.5, "online_shift": 0.6}}
@@ -474,22 +490,11 @@ def e8_drift(settings: Settings, seeds=(100, 200, 300)) -> dict:
         table.append({"condition": name, "max_psi": statistics.mean(r["max_psi"] for r in sel), "features_above_0_25": statistics.mean(r["features_above_0_25"] for r in sel),
                       **{m: {"mean": statistics.mean(r["stale"][m] for r in sel), "sd": statistics.stdev(r["stale"][m] for r in sel)} for m in METRICS},
                       "retrained_pr_auc": {"mean": statistics.mean(r["retrained_pr_auc"] for r in sel), "sd": statistics.stdev(r["retrained_pr_auc"] for r in sel)}})
-    fig, axes = plt.subplots(1, 2, figsize=(12, 3.8))
-    x = np.arange(len(table))
-    axes[0].bar(x - 0.18, [t["pr_auc"]["mean"] for t in table], 0.33, yerr=[t["pr_auc"]["sd"] for t in table], color=ORANGE, label="Original model", error_kw={"elinewidth": 1})
-    axes[0].bar(x + 0.18, [t["retrained_pr_auc"]["mean"] for t in table], 0.33, yerr=[t["retrained_pr_auc"]["sd"] for t in table], color=BLUE, label="Retrained after drift", error_kw={"elinewidth": 1})
-    axes[0].set(title="PR-AUC under data drift", ylim=(0, 1.05))
-    axes[1].bar(x, [t["precision"]["mean"] for t in table], 0.5, yerr=[t["precision"]["sd"] for t in table], color=ORANGE, error_kw={"elinewidth": 1})
-    axes[1].set(title="Precision of the original model at its fixed threshold", ylim=(0, 1.05))
-    for ax in axes:
-        ax.set_xticks(x, [t["condition"].replace(" + ", "\n+ ").replace("move ", "move\n") for t in table], fontsize=8)
-        ax.grid(axis="x", visible=False)
-    axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
-    figure(fig, "e8_drift")
+    plot_e8(table)
     return save("e8", "What happens to detection when legitimate customer behaviour drifts, and does retraining help?",
                 "A model trained on one simulated bank is applied to a second bank whose legitimate purchases cost more or move online. PSI compares feature distributions. Retraining adds the first half of the shifted period.",
                 {"seeds": seeds, "customers": 700, "weeks": 10, "conditions": conditions}, {"table": table, "runs": runs},
-                ["Only legitimate behaviour drifts; fraud amounts stay the same.", "Small simulated banks, so the variation between seeds is large.", "Retraining assumes that labels for the shifted period are already available."])
+                ["Only legitimate behaviour drifts; fraud amounts stay the same.", "Small simulated banks, so the variation between seeds is large.", "Retraining assumes that labels for the shifted period are already available.", "Retraining also adds data. It helps by a similar amount without drift, so most of its gain is not adaptation to drift."])
 
 
 EXPERIMENTS = {"e1": e1_algorithms, "e2": e2_imbalance, "e3": e3_incremental, "e4": e4_reliability, "e5": e5_quality, "e6": e6_queries, "e7": e7_changing_patterns, "e8": e8_drift}
