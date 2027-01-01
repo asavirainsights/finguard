@@ -1,7 +1,7 @@
 {
  "experiment": "e3",
  "question": "How much time does incremental Gold loading save, and is the result identical to a rebuild?",
- "method": "After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.",
+ "method": "After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each in alternating order (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.",
  "configuration": {
   "drops": 9,
   "repeats": 3,
@@ -16,8 +16,20 @@
      "new_rows": 14072,
      "recomputed_rows": 14072,
      "total_rows": 14072,
-     "incremental_s": 0.7509675000001153,
-     "rebuild_s": 0.6977304000001823,
+     "incremental_s": 0.7445250000018859,
+     "rebuild_s": 0.7492137999979605,
+     "runs_s": {
+      "incremental": [
+       0.7151130999991437,
+       0.9621392999979435,
+       0.7445250000018859
+      ],
+      "rebuild": [
+       0.7200738999999885,
+       0.7492137999979605,
+       0.9434220000002824
+      ]
+     },
      "identical": true
     },
     {
@@ -25,8 +37,20 @@
      "new_rows": 13972,
      "recomputed_rows": 23163,
      "total_rows": 28044,
-     "incremental_s": 0.899159999999938,
-     "rebuild_s": 1.2131153000000268,
+     "incremental_s": 1.113561699999991,
+     "rebuild_s": 1.5401638000003004,
+     "runs_s": {
+      "incremental": [
+       1.1088629000005312,
+       1.1151461000008567,
+       1.113561699999991
+      ],
+      "rebuild": [
+       1.49963530000241,
+       1.6321132000011858,
+       1.5401638000003004
+      ]
+     },
      "identical": true
     },
     {
@@ -34,8 +58,20 @@
      "new_rows": 14119,
      "recomputed_rows": 23875,
      "total_rows": 42163,
-     "incremental_s": 1.1118083999999726,
-     "rebuild_s": 1.5796962999997959,
+     "incremental_s": 1.3523483999997552,
+     "rebuild_s": 2.130218300000706,
+     "runs_s": {
+      "incremental": [
+       1.302607600002375,
+       1.3813724000028742,
+       1.3523483999997552
+      ],
+      "rebuild": [
+       2.130218300000706,
+       2.180872199998703,
+       2.1107901999967
+      ]
+     },
      "identical": true
     },
     {
@@ -43,8 +79,20 @@
      "new_rows": 14167,
      "recomputed_rows": 23507,
      "total_rows": 56330,
-     "incremental_s": 1.2383548999996492,
-     "rebuild_s": 2.051034100000379,
+     "incremental_s": 1.4808741999986523,
+     "rebuild_s": 2.5246235000013257,
+     "runs_s": {
+      "incremental": [
+       1.4808741999986523,
+       1.4351177999997162,
+       1.6180500000009488
+      ],
+      "rebuild": [
+       2.4289191999996547,
+       2.5246235000013257,
+       2.6231336000018928
+      ]
+     },
      "identical": true
     },
     {
@@ -52,8 +100,20 @@
      "new_rows": 13933,
      "recomputed_rows": 23068,
      "total_rows": 70263,
-     "incremental_s": 1.490451199999825,
-     "rebuild_s": 2.562708500000099,
+     "incremental_s": 1.8668366999991122,
+     "rebuild_s": 3.188187100000505,
+     "runs_s": {
+      "incremental": [
+       1.8753131000012218,
+       1.766653500002576,
+       1.8668366999991122
+      ],
+      "rebuild": [
+       3.188187100000505,
+       2.8963044000010996,
+       3.262215800001286
+      ]
+     },
      "identical": true
     },
     {
@@ -61,8 +121,20 @@
      "new_rows": 14289,
      "recomputed_rows": 22915,
      "total_rows": 84552,
-     "incremental_s": 1.8651804999999513,
-     "rebuild_s": 2.7818787999999586,
+     "incremental_s": 2.037553800000751,
+     "rebuild_s": 3.8362105999985943,
+     "runs_s": {
+      "incremental": [
+       2.037485500000912,
+       2.1094187999988208,
+       2.037553800000751
+      ],
+      "rebuild": [
+       3.564940599997499,
+       3.968720900000335,
+       3.8362105999985943
+      ]
+     },
      "identical": true
     },
     {
@@ -70,8 +142,20 @@
      "new_rows": 14339,
      "recomputed_rows": 23796,
      "total_rows": 98891,
-     "incremental_s": 1.8306660999996893,
-     "rebuild_s": 3.596442500000194,
+     "incremental_s": 2.2373622999984946,
+     "rebuild_s": 4.323425200000202,
+     "runs_s": {
+      "incremental": [
+       2.1265505000010307,
+       2.3103714999997464,
+       2.2373622999984946
+      ],
+      "rebuild": [
+       3.9574844999988272,
+       4.382657399997697,
+       4.323425200000202
+      ]
+     },
      "identical": true
     },
     {
@@ -79,8 +163,20 @@
      "new_rows": 14044,
      "recomputed_rows": 23262,
      "total_rows": 112935,
-     "incremental_s": 2.3179826000000503,
-     "rebuild_s": 4.6631468999999015,
+     "incremental_s": 2.489174299997103,
+     "rebuild_s": 5.19432980000056,
+     "runs_s": {
+      "incremental": [
+       2.489174299997103,
+       2.5032838999977685,
+       2.3424347000000125
+      ],
+      "rebuild": [
+       5.19432980000056,
+       5.212671699999191,
+       4.971069299997907
+      ]
+     },
      "identical": true
     },
     {
@@ -88,13 +184,25 @@
      "new_rows": 14122,
      "recomputed_rows": 22950,
      "total_rows": 127057,
-     "incremental_s": 2.530703899999935,
-     "rebuild_s": 4.417546700000003,
+     "incremental_s": 2.680363600000419,
+     "rebuild_s": 4.822065199998178,
+     "runs_s": {
+      "incremental": [
+       2.635630199998559,
+       2.8001588999977685,
+       2.680363600000419
+      ],
+      "rebuild": [
+       4.635770900000352,
+       4.822065199998178,
+       4.8792269000005035
+      ]
+     },
      "identical": true
     }
    ],
-   "incremental_total_s": 14.035275099999126,
-   "rebuild_total_s": 23.56329950000054,
+   "incremental_total_s": 16.002599999996164,
+   "rebuild_total_s": 28.30843729999833,
    "all_identical": true
   },
   "no_late_records": {
@@ -104,8 +212,20 @@
      "new_rows": 14144,
      "recomputed_rows": 14144,
      "total_rows": 14144,
-     "incremental_s": 0.793850200000179,
-     "rebuild_s": 0.7852308000001358,
+     "incremental_s": 0.8117527000031259,
+     "rebuild_s": 0.8280532999997376,
+     "runs_s": {
+      "incremental": [
+       0.7352432999978191,
+       1.0830413000003318,
+       0.8117527000031259
+      ],
+      "rebuild": [
+       0.7963204000006954,
+       0.8280532999997376,
+       1.1191643000020122
+      ]
+     },
      "identical": true
     },
     {
@@ -113,8 +233,20 @@
      "new_rows": 13954,
      "recomputed_rows": 13954,
      "total_rows": 28098,
-     "incremental_s": 0.827404099999967,
-     "rebuild_s": 1.9124789000002238,
+     "incremental_s": 0.932549500001187,
+     "rebuild_s": 1.4466632999974536,
+     "runs_s": {
+      "incremental": [
+       0.932549500001187,
+       0.9036922999985109,
+       0.9765853999997489
+      ],
+      "rebuild": [
+       1.4466632999974536,
+       1.432189200000721,
+       1.4729146000026958
+      ]
+     },
      "identical": true
     },
     {
@@ -122,8 +254,20 @@
      "new_rows": 14139,
      "recomputed_rows": 14139,
      "total_rows": 42237,
-     "incremental_s": 1.2479597999999896,
-     "rebuild_s": 4.4703215999979875,
+     "incremental_s": 1.1931581999997434,
+     "rebuild_s": 2.0865610000000743,
+     "runs_s": {
+      "incremental": [
+       1.1513556000027165,
+       1.1931581999997434,
+       1.269157399998221
+      ],
+      "rebuild": [
+       2.0041178000028594,
+       2.1242232999975386,
+       2.0865610000000743
+      ]
+     },
      "identical": true
     },
     {
@@ -131,8 +275,20 @@
      "new_rows": 14159,
      "recomputed_rows": 14159,
      "total_rows": 56396,
-     "incremental_s": 2.464017500002228,
-     "rebuild_s": 3.094816799999535,
+     "incremental_s": 1.3757121999988158,
+     "rebuild_s": 2.5288075000025856,
+     "runs_s": {
+      "incremental": [
+       1.3564212000019324,
+       1.3757121999988158,
+       1.4085468999983277
+      ],
+      "rebuild": [
+       2.4847808000013174,
+       2.5432830000027025,
+       2.5288075000025856
+      ]
+     },
      "identical": true
     },
     {
@@ -140,8 +296,20 @@
      "new_rows": 13926,
      "recomputed_rows": 13926,
      "total_rows": 70322,
-     "incremental_s": 2.3786323000022094,
-     "rebuild_s": 5.058587600000465,
+     "incremental_s": 1.5671546999983548,
+     "rebuild_s": 2.834850400002324,
+     "runs_s": {
+      "incremental": [
+       1.6709421000014117,
+       1.5404928999996628,
+       1.5671546999983548
+      ],
+      "rebuild": [
+       3.2193841000007524,
+       2.834850400002324,
+       2.7789253999981156
+      ]
+     },
      "identical": true
     },
     {
@@ -149,8 +317,20 @@
      "new_rows": 14281,
      "recomputed_rows": 14281,
      "total_rows": 84603,
-     "incremental_s": 2.884173099999316,
-     "rebuild_s": 3.5200932000007015,
+     "incremental_s": 1.7847007999989728,
+     "rebuild_s": 3.538146799997776,
+     "runs_s": {
+      "incremental": [
+       1.8111973999984912,
+       1.7847007999989728,
+       1.697816200001398
+      ],
+      "rebuild": [
+       3.7613347999977123,
+       3.350809899999149,
+       3.538146799997776
+      ]
+     },
      "identical": true
     },
     {
@@ -158,8 +338,20 @@
      "new_rows": 14346,
      "recomputed_rows": 14346,
      "total_rows": 98949,
-     "incremental_s": 2.5600180000001274,
-     "rebuild_s": 3.815271700001176,
+     "incremental_s": 2.0846014999988256,
+     "rebuild_s": 4.309795799999847,
+     "runs_s": {
+      "incremental": [
+       2.4597764999998617,
+       2.0233568999974523,
+       2.0846014999988256
+      ],
+      "rebuild": [
+       4.007658200000151,
+       4.575310899999749,
+       4.309795799999847
+      ]
+     },
      "identical": true
     },
     {
@@ -167,8 +359,20 @@
      "new_rows": 14045,
      "recomputed_rows": 14045,
      "total_rows": 112994,
-     "incremental_s": 2.151912799999991,
-     "rebuild_s": 4.4613021000004665,
+     "incremental_s": 2.2506157999996503,
+     "rebuild_s": 5.250323500000377,
+     "runs_s": {
+      "incremental": [
+       2.282928799999354,
+       2.2506157999996503,
+       2.2441104000026826
+      ],
+      "rebuild": [
+       5.250323500000377,
+       4.631737499999872,
+       5.254398799999763
+      ]
+     },
      "identical": true
     },
     {
@@ -176,13 +380,25 @@
      "new_rows": 14063,
      "recomputed_rows": 14063,
      "total_rows": 127057,
-     "incremental_s": 2.7765762000017276,
-     "rebuild_s": 4.332719499998348,
+     "incremental_s": 2.504785699999047,
+     "rebuild_s": 4.551831500000844,
+     "runs_s": {
+      "incremental": [
+       2.504785699999047,
+       2.4154435000018566,
+       2.548403699998744
+      ],
+      "rebuild": [
+       4.551831500000844,
+       4.757997599997907,
+       4.405502000001434
+      ]
+     },
      "identical": true
     }
    ],
-   "incremental_total_s": 18.084544000005735,
-   "rebuild_total_s": 31.45082219999904,
+   "incremental_total_s": 14.505031099997723,
+   "rebuild_total_s": 27.37503310000102,
    "all_identical": true
   },
   "full_scale_last_drop": {
@@ -190,17 +406,30 @@
    "new_rows": 18368,
    "recomputed_rows": 29114,
    "total_rows": 1721626,
-   "incremental_s": 9.441124699998909,
-   "rebuild_s": 69.27163999999902,
+   "incremental_s": 9.504668399997172,
+   "rebuild_s": 71.84683049999876,
+   "runs_s": {
+    "incremental": [
+     9.504668399997172,
+     11.374603600001137,
+     9.411850399999821
+    ],
+    "rebuild": [
+     71.84683049999876,
+     66.9694825000006,
+     73.38497149999966
+    ]
+   },
    "identical": true
   }
  },
  "limitations": [
   "Measures the Gold stage only; Bronze and Silver are always incremental.",
   "The customer histories of all affected customers must still be read, so the saving is small for small tables.",
-  "The last full-scale drop contains only the generated bank's feeds, which favours incremental loading."
+  "The last full-scale drop contains only the generated bank's feeds, which favours incremental loading.",
+  "Another program was using part of the processor. Alternating the runs exposes both methods to the same load, but absolute times may be higher than on an idle machine."
  ],
- "recorded_at": "2027-01-01T15:15:23+00:00",
+ "recorded_at": "2027-01-01T15:50:22+00:00",
  "machine": {
   "logical_cpus": 4,
   "ram_gb": 7.9,

@@ -89,17 +89,17 @@ PR-AUC by source:
 
 **Question.** How much time does incremental Gold loading save, and is the result identical to a rebuild?
 
-**Method.** After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.
+**Method.** After every weekly drop the Gold layer is refreshed incrementally and rebuilt from Silver, three times each in alternating order (median). Content hashes of facts and dimensions are compared. The last drop is also measured on a copy of the full warehouse.
 
 | Workload | Full rebuild | Incremental | Time saved | Identical content |
 |---|---|---|---|---|
-| Small, with late records (sum of 9 drops) | 23.6 s | 14.0 s | 40.4% | yes |
-| Small, no late records (sum of 9 drops) | 31.5 s | 18.1 s | 42.5% | yes |
-| Full scale, last drop (18,368 new of 1,721,626 rows) | 69.3 s | 9.4 s | 86.4% | yes |
+| Small, with late records (sum of 9 drops) | 28.3 s | 16.0 s | 43.5% | yes |
+| Small, no late records (sum of 9 drops) | 27.4 s | 14.5 s | 47.0% | yes |
+| Full scale, last drop (18,368 new of 1,721,626 rows) | 71.8 s | 9.5 s | 86.8% | yes |
 
 ![E3 results](figures/e3_incremental.png)
 
-**Limitations.** Measures the Gold stage only; Bronze and Silver are always incremental. The customer histories of all affected customers must still be read, so the saving is small for small tables. The last full-scale drop contains only the generated bank's feeds, which favours incremental loading.
+**Limitations.** Measures the Gold stage only; Bronze and Silver are always incremental. The customer histories of all affected customers must still be read, so the saving is small for small tables. The last full-scale drop contains only the generated bank's feeds, which favours incremental loading. Another program was using part of the processor. Alternating the runs exposes both methods to the same load, but absolute times may be higher than on an idle machine.
 
 
 ## E4: Reliability under injected failures
@@ -215,5 +215,5 @@ Layout applied to the real table: **z-ordered**.
 
 ![E8 results](figures/e8_drift.png)
 
-**Limitations.** Only legitimate behaviour drifts; fraud amounts stay the same. Small simulated banks, so the variation between seeds is large. Retraining assumes that labels for the shifted period are already available.
+**Limitations.** Only legitimate behaviour drifts; fraud amounts stay the same. Small simulated banks, so the variation between seeds is large. Retraining assumes that labels for the shifted period are already available. Retraining also adds data. It helps by a similar amount without drift, so most of its gain is not adaptation to drift.
 
