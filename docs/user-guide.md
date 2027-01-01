@@ -33,6 +33,8 @@ Then open http://localhost:8501. Close the window to stop it.
 | `finguard rebuild` | Rebuild Gold from Silver |
 | `finguard experiment [e1 ...]` | Run experiments |
 | `finguard report` | Regenerate `docs/results.md` |
+| `finguard demo` | Process the sample dataset in its own folder |
+| `finguard dashboard [--demo]` | Start the dashboard with the full data or the demo data |
 | `finguard export [folder]` | Write Gold as Parquet |
 
 Run them with `.\.venv\Scripts\python -m` in front.

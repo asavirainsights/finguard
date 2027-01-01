@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 
@@ -25,7 +26,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="show pipeline state")
     exp = sub.add_parser("export", help="write Gold as Parquet files for a cloud warehouse")
     exp.add_argument("target", nargs="?", default=None, help="folder (default: data/export)")
-    sub.add_parser("dashboard", help="start the Streamlit dashboard")
+    sub.add_parser("sample", help="recreate the small sample dataset in data/sample")
+    sub.add_parser("demo", help="process the sample dataset in data/demo, without any download")
+    dash = sub.add_parser("dashboard", help="start the Streamlit dashboard")
+    dash.add_argument("--demo", action="store_true", help="show the demo data instead of the full data")
     args = parser.parse_args(argv)
     settings = load_settings()
     configure_logging(settings.data_dir / "logs")
@@ -63,8 +67,15 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "export":
         from finguard.storage.export import export_gold
         print(json.dumps(export_gold(settings, args.target), indent=1))
+    elif args.command == "sample":
+        from finguard.demo import write_sample
+        print(json.dumps(write_sample()))
+    elif args.command == "demo":
+        from finguard.demo import run_demo
+        print(json.dumps(run_demo(), indent=1))
     elif args.command == "dashboard":
-        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "dashboard" / "app.py")], cwd=PROJECT_ROOT)
+        env = {**os.environ, **({"FINGUARD__STORAGE__ROOT": "data/demo"} if args.demo else {})}
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(PROJECT_ROOT / "dashboard" / "app.py")], cwd=PROJECT_ROOT, env=env)
     return 0
 
 

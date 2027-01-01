@@ -11,6 +11,15 @@ python -m venv .venv
 
 `requirements.lock` lists the exact version of every package that was used.
 
+## Quick check with the sample dataset
+
+```powershell
+.\.venv\Scripts\python -m finguard demo
+.\.venv\Scripts\python -m finguard dashboard --demo
+```
+
+This needs no download. It processes the [sample dataset](../data/sample/README.md) in `data/demo` and leaves the full data alone.
+
 ## Datasets
 
 The generated bank works without downloads. For the full results, download [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1) and [BankSim](https://www.kaggle.com/datasets/ealaxi/banksim1) and extract them to `data/raw/paysim/x/` and `data/raw/banksim/x/`. Missing datasets are skipped with a warning.
