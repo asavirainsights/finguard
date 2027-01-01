@@ -38,7 +38,6 @@ These use only measured values.
 ## Not done
 
 - Nothing ran on Snowflake or Azure.
-- The GitHub Actions workflow has not run, because the repository is not on GitHub.
 - No Docker image was built.
 - IEEE-CIS was left out: its rules restrict redistribution and its anonymised columns do not fit this schema.
 
@@ -53,8 +52,9 @@ Other limits are in [limitations](limitations.md).
 | Load new files | Put them in `data/landing/<date>/`, run `finguard run` |
 | Run all tests | `.\.venv\Scripts\python -m pytest` |
 
-## Before publishing
+## Publishing
+
+The repository is public at https://github.com/asavirainsights/finguard. GitHub Actions runs all tests on Linux and Windows after every push.
 
 1. Choose a licence. None is set, so others currently have no right to reuse the code.
 2. Keep `data/` out of the repository except `data/sample`. `.gitignore` already does this.
-3. Check that the workflow passes on GitHub after the first push.

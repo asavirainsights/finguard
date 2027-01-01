@@ -13,4 +13,4 @@
 | 8 Experiments E1 to E8 | Done |
 | 9 Documentation and handover | Done |
 
-Open: first run of the CI workflow (needs GitHub), licence choice, execution on a real cloud account. See [handover](docs/handover.md).
+Published on GitHub; the CI workflow passes on Linux and Windows. Open: licence choice, execution on a real cloud account. See [handover](docs/handover.md).

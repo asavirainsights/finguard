@@ -27,4 +27,4 @@ Read this before quoting any number from the project.
 - Failure tests cover exceptions, crashes and killed processes, not power loss or disk corruption.
 - Vacuum runs without a retention period, which is only safe with a single user.
 - Snowflake and Azure material was never executed on those services. See the [migration guide](cloud-migration.md).
-- The CI workflow has not run yet, because the repository has not been pushed to GitHub.
+- The CI workflow tests the code on Linux and Windows with small generated data. The full-size results were measured only on the laptop.

@@ -1,5 +1,7 @@
 # FinGuard
 
+[![tests](https://github.com/asavirainsights/finguard/actions/workflows/ci.yml/badge.svg)](https://github.com/asavirainsights/finguard/actions/workflows/ci.yml)
+
 A banking fraud detection and data engineering platform that runs on one laptop. It loads simulated transactions from four feeds, checks their quality, builds an analytical warehouse, scores every transaction for fraud risk and shows the results in a dashboard.
 
 **All data is simulated.** No real customer or bank data is used.
@@ -10,7 +12,7 @@ A banking fraud detection and data engineering platform that runs on one laptop.
 
 | Area | Result |
 |---|---|
-| Volume | 1,728,421 records loaded from 85 files in 27 weekly runs; 1,721,626 valid unique transactions |
+| Volume | 1,728,421 records loaded from 85 transaction files (plus 2 customer files) in 27 weekly runs; 1,721,626 valid unique transactions |
 | Reconciliation | 189 of 189 checks passed |
 | Fraud model (XGBoost, later unseen data) | Precision 0.896, recall 0.774, PR-AUC 0.902 (guessing: 0.007) |
 | Held-back final week | 126 of 165 frauds found, 19 false alerts |
