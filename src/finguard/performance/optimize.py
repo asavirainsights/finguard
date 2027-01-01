@@ -89,6 +89,13 @@ def _parameters(con) -> dict:
     return dict(zip(("customer", "merchant", "transaction", "end"), row, strict=True))
 
 
+def _bytes_read(process: psutil.Process) -> int:
+    """Bytes requested by read calls, cached or not. Linux keeps that in read_chars; its read_bytes counts
+    only physical disk reads, which are zero with a warm cache. Windows read_bytes includes cached reads."""
+    counters = process.io_counters()
+    return getattr(counters, "read_chars", counters.read_bytes)
+
+
 def benchmark(settings: Settings, layouts: dict[str, list[str]], repeats: int = 7) -> list[dict]:
     """Interleaved, warm-cache timings. Bytes come from the operating system's per-process read counter."""
     con = scratch(settings)
@@ -102,12 +109,12 @@ def benchmark(settings: Settings, layouts: dict[str, list[str]], repeats: int = 
             order = list(layouts) if r % 2 == 0 else list(layouts)[::-1]
             for layout in order:
                 con.execute(f"CREATE OR REPLACE VIEW t AS SELECT * FROM {scan_sql(layouts[layout])}")
-                before, t0 = process.io_counters().read_bytes, time.perf_counter()
+                before, t0 = _bytes_read(process), time.perf_counter()
                 rows = con.execute(text).fetchall()
                 elapsed = (time.perf_counter() - t0) * 1000
                 if r:                                   # the first round only warms the file cache
                     times[layout].append(elapsed)
-                read[layout] = process.io_counters().read_bytes - before
+                read[layout] = _bytes_read(process) - before
                 answers[layout] = [tuple(round(v, 6) if isinstance(v, float) else v for v in row) for row in rows]
         assert all(a == answers[first] for a in answers.values()), f"layouts disagree on {name}"
         for layout in layouts:
