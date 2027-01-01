@@ -3,7 +3,8 @@
 Needs Python 3.11 and about 3 GB of disk space. 8 GB of RAM is enough. No database server, Docker or cloud account is required. Developed on Windows 10.
 
 ```powershell
-cd C:\Users\hp\finguard
+git clone https://github.com/asavirainsights/finguard.git
+cd finguard
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --only-binary :all: -r requirements.txt
 .\.venv\Scripts\python -m pip install --no-deps -e .

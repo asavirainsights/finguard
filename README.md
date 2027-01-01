@@ -48,6 +48,8 @@ See [architecture](docs/architecture.md).
 Needs Python 3.11. No download, server or cloud account is required for the demo.
 
 ```powershell
+git clone https://github.com/asavirainsights/finguard.git
+cd finguard
 python -m venv .venv
 .\.venv\Scripts\python -m pip install --only-binary :all: -r requirements.txt
 .\.venv\Scripts\python -m pip install --no-deps -e .
