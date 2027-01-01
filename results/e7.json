@@ -8,55 +8,55 @@
  },
  "results": {
   "amount_spike": {
-   "test_transactions": 25,
-   "recall_seen": 0.48,
-   "recall_unseen": 0.32,
+   "test_transactions": 28,
+   "recall_seen": 0.5,
+   "recall_unseen": 0.42857142857142855,
    "recall_isolation_forest": 0.0
   },
   "velocity_burst": {
-   "test_transactions": 204,
-   "recall_seen": 0.8333333333333334,
-   "recall_unseen": 0.06862745098039216,
+   "test_transactions": 212,
+   "recall_seen": 0.8066037735849056,
+   "recall_unseen": 0.14150943396226415,
    "recall_isolation_forest": 0.0
   },
   "unusual_location": {
-   "test_transactions": 49,
-   "recall_seen": 0.4489795918367347,
+   "test_transactions": 65,
+   "recall_seen": 0.5230769230769231,
    "recall_unseen": 0.0,
-   "recall_isolation_forest": 0.14285714285714285
+   "recall_isolation_forest": 0.09230769230769231
   },
   "behaviour_shift": {
-   "test_transactions": 240,
-   "recall_seen": 0.5875,
-   "recall_unseen": 0.16666666666666666,
-   "recall_isolation_forest": 0.004166666666666667
+   "test_transactions": 229,
+   "recall_seen": 0.5938864628820961,
+   "recall_unseen": 0.1703056768558952,
+   "recall_isolation_forest": 0.004366812227074236
   },
   "failed_then_success": {
-   "test_transactions": 125,
-   "recall_seen": 0.912,
-   "recall_unseen": 0.048,
-   "recall_isolation_forest": 0.232
+   "test_transactions": 108,
+   "recall_seen": 0.9351851851851852,
+   "recall_unseen": 0.06481481481481481,
+   "recall_isolation_forest": 0.21296296296296297
   },
   "suspicious_merchant": {
-   "test_transactions": 115,
-   "recall_seen": 0.9739130434782609,
+   "test_transactions": 101,
+   "recall_seen": 0.9801980198019802,
    "recall_unseen": 0.0,
    "recall_isolation_forest": 0.0
   },
   "account_takeover": {
-   "test_transactions": 95,
-   "recall_seen": 1.0,
-   "recall_unseen": 0.5157894736842106,
-   "recall_isolation_forest": 0.17894736842105263
+   "test_transactions": 91,
+   "recall_seen": 0.978021978021978,
+   "recall_unseen": 0.6153846153846154,
+   "recall_isolation_forest": 0.13186813186813187
   },
-  "false_positive_rate_of_full_model": 0.0005442148930052984
+  "false_positive_rate_of_full_model": 0.00040510863307818596
  },
  "limitations": [
   "Scenarios are simulated and share building blocks, for example new devices.",
   "Some scenarios have few test transactions.",
   "The Isolation Forest threshold uses test-period legitimate rows, which favours it slightly."
  ],
- "recorded_at": "2026-12-31T20:16:53+00:00",
+ "recorded_at": "2027-01-01T10:47:53+00:00",
  "machine": {
   "logical_cpus": 4,
   "ram_gb": 7.9,

@@ -53,7 +53,7 @@ REASONS = {
     "merchant_tx_24h": lambda r: f"Merchant or payee received {_v(r, 'merchant_tx_24h'):,.0f} transactions in 24 hours",
     "merchant_tx_7d": lambda r: f"Merchant or payee received {_v(r, 'merchant_tx_7d'):,.0f} transactions in 7 days",
     "amount_to_merchant_mean": lambda r: f"{_v(r, 'amount_to_merchant_mean'):.1f}x the merchant's average amount",
-    "merchant_age_days": lambda r: f"Merchant or payee first seen {_v(r, 'merchant_age_days'):.0f} days ago",
+    "merchant_age_days": lambda r: "Merchant or payee first seen " + (f"{_v(r, 'merchant_age_days'):.0f} days ago" if _v(r, "merchant_age_days") >= 1 else "less than a day ago"),
 }
 
 

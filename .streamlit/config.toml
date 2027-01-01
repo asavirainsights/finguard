@@ -15,4 +15,5 @@ textColor = "#e8eef7"
 gatherUsageStats = false
 
 [server]
+address = "localhost"   # not reachable from other machines on the network
 headless = true
