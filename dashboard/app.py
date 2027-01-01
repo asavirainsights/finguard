@@ -16,7 +16,8 @@ pages = [
     st.Page(VIEWS / "engineering.py", title="Data engineering", icon=":material/account_tree:"),
     st.Page(VIEWS / "performance.py", title="Performance", icon=":material/speed:"),
 ]
-st.logo(str(Path(__file__).resolve().parent / "assets" / "logo.svg"), size="large")
+ASSETS = Path(__file__).resolve().parent / "assets"
+st.logo(str(ASSETS / "logo.svg"), size="large", icon_image=str(ASSETS / "icon.svg"))   # the icon is used when the sidebar is closed
 navigation = st.navigation(pages)
 with st.sidebar:
     st.caption("All transactions are simulated: PaySim, BankSim and a generated bank. No real customers.")

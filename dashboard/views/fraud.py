@@ -14,8 +14,8 @@ marks = ", ".join("?" for _ in chosen)
 weekly = data.warehouse(f"""SELECT date_trunc('week', date)::DATE AS week, sum(labelled_fraud) fraud, sum(alerts) alerts, sum(transactions) n
                             FROM mart_daily WHERE source_system IN ({marks}) GROUP BY 1 ORDER BY 1""", tuple(chosen))
 fig = go.Figure()
-fig.add_scatter(x=weekly.week, y=weekly.fraud, name="Labelled fraud", mode="lines+markers", line={"color": ui.ORANGE, "width": 2}, marker={"size": 7})
-fig.add_scatter(x=weekly.week, y=weekly.alerts, name="Model alerts", mode="lines+markers", line={"color": ui.BLUE, "width": 2}, marker={"size": 7})
+ui.area(fig, weekly.week, weekly.fraud, "Labelled fraud", ui.RED)
+ui.area(fig, weekly.week, weekly.alerts, "Model alerts", ui.AMBER)
 fig.update_layout(hovermode="x unified")
 fig.update_yaxes(rangemode="tozero")
 ui.show(fig, "Labelled fraud and model alerts per week")
@@ -29,7 +29,7 @@ def breakdown(dimension: str, title: str, limit: int = 12) -> None:
         return
     d["rate"] = d.fraud / d.n
     d = d.sort_values("rate", ascending=False).head(limit)
-    fig = ui.hbar([ui.nice(m) for m in d.member], d.rate, ui.BLUE, [f"{ui.pct(r, 2)}  ({int(f):,})" for r, f in zip(d.rate, d.fraud, strict=True)], "%{y}: %{x:.2%}<extra></extra>")
+    fig = ui.hbar([ui.nice(m) for m in d.member], d.rate, ui.RED, [f"{ui.pct(r, 2)}  ({int(f):,})" for r, f in zip(d.rate, d.fraud, strict=True)], "%{y}: %{x:.2%}<extra></extra>")
     fig.update_xaxes(tickformat=".1%", range=[0, float(d.rate.max()) * 1.35 or 1])
     ui.show(fig, title, height=max(230, 70 + 27 * len(d)))
 

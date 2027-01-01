@@ -4,7 +4,7 @@ A banking fraud detection and data engineering platform that runs on one laptop.
 
 **All data is simulated.** No real customer or bank data is used.
 
-![Executive overview](docs/images/overview.jpg)
+![Executive overview](docs/images/overview.png)
 
 ## Measured results
 
@@ -61,8 +61,8 @@ The demo uses the small [sample dataset](data/sample/README.md). To reproduce th
 
 | | |
 |---|---|
-| ![Transaction monitoring](docs/images/transactions.jpg) | ![Data engineering](docs/images/engineering.jpg) |
-| ![Machine learning](docs/images/models.jpg) | ![Performance](docs/images/performance.jpg) |
+| ![Transaction monitoring](docs/images/transactions.png) | ![Data engineering](docs/images/engineering.png) |
+| ![Machine learning](docs/images/models.png) | ![Performance](docs/images/performance.png) |
 
 ## Tests
 
@@ -70,7 +70,7 @@ The demo uses the small [sample dataset](data/sample/README.md). To reproduce th
 .\.venv\Scripts\python -m pytest
 ```
 
-82 tests cover ingestion, transformations, duplicates, incremental loading, recovery, quality, models, SQL, the dashboard and optimisation.
+84 tests cover ingestion, transformations, duplicates, incremental loading, recovery, quality, models, SQL, the dashboard and optimisation.
 
 ## Documentation
 

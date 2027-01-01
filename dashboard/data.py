@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 
 import duckdb
 import pandas as pd
@@ -13,7 +16,8 @@ from finguard.storage.warehouse import DuckDBWarehouse
 
 SETTINGS = load_settings()
 SOURCES = {"card_gateway": "Card gateway", "core_banking": "Core banking", "paysim": "PaySim", "banksim": "BankSim"}
-EVALUATED = ("test", "live")     # periods the model never saw
+COUNTRIES = {"PK": "Pakistan", "AE": "United Arab Emirates", "SA": "Saudi Arabia", "FR": "France", "DE": "Germany", "GB": "United Kingdom", "IT": "Italy", "ES": "Spain", "TR": "Turkey",
+             "NL": "Netherlands", "US": "United States", "JP": "Japan", "KE": "Kenya", "MY": "Malaysia", "CA": "Canada", "SG": "Singapore", "AU": "Australia", "NG": "Nigeria", "BR": "Brazil"}
 
 
 def _version(path) -> float:
@@ -55,6 +59,18 @@ def model_card() -> dict | None:
 def optimization() -> dict | None:
     path = SETTINGS.data_dir / "performance" / "optimization.json"
     return json.loads(path.read_text()) if path.exists() else None
+
+
+@st.cache_data(show_spinner=False, ttl=600)
+def lake_inventory() -> list[dict] | None:
+    """Current file statistics, or None. Read in a separate process: the native Delta library once crashed
+    inside the web server and took the whole dashboard down."""
+    env = {**os.environ, "FINGUARD__STORAGE__ROOT": str(SETTINGS.data_dir)}
+    try:
+        done = subprocess.run([sys.executable, "-m", "finguard", "inventory"], cwd=PROJECT_ROOT, env=env, capture_output=True, text=True, timeout=60, check=True)
+        return json.loads(done.stdout.strip().splitlines()[-1])
+    except (subprocess.SubprocessError, ValueError, IndexError):
+        return None
 
 
 def experiment(name: str) -> dict | None:

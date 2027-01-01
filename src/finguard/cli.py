@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     exp.add_argument("names", nargs="*", help="e1 ... e8 (default: all)")
     sub.add_parser("report", help="write docs/results.md from saved measurements")
     sub.add_parser("status", help="show pipeline state")
+    sub.add_parser("inventory", help="print file counts and sizes of the lake tables as JSON")
     exp = sub.add_parser("export", help="write Gold as Parquet files for a cloud warehouse")
     exp.add_argument("target", nargs="?", default=None, help="folder (default: data/export)")
     sub.add_parser("sample", help="recreate the small sample dataset in data/sample")
@@ -58,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "optimize":
         from finguard.performance.optimize import optimize_lake
         print(json.dumps(optimize_lake(settings), indent=1))
+    elif args.command == "inventory":
+        from finguard.performance.optimize import lake_inventory
+        print(json.dumps(lake_inventory(settings)))
     elif args.command == "experiment":
         from finguard.experiments.suite import run_experiments
         run_experiments(settings, args.names)

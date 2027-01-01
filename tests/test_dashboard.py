@@ -56,3 +56,26 @@ def test_search_input_is_a_parameter_not_sql(app):
 def test_overview_separates_labels_from_predictions(app):
     body = text(app("overview"))
     assert "Labels from the simulators, not predictions" in body and "Scored High risk by the model" in body
+
+
+def test_performance_page_survives_a_failing_lake_reader(app, monkeypatch):
+    import subprocess
+
+    import streamlit as st
+
+    def fail(*args, **kwargs):
+        raise subprocess.CalledProcessError(0xC0000005, "inventory")
+    st.cache_data.clear()
+    monkeypatch.setattr(subprocess, "run", fail)
+    page = app("performance")
+    assert not page.exception
+    assert any("could not be read" in c.value for c in page.caption)
+    st.cache_data.clear()
+
+
+def test_overview_period_changes_the_totals(app):
+    page = app("overview")
+    everything = text(page)
+    page.segmented_control[0].set_value("30 days").run()
+    assert not page.exception
+    assert text(page) != everything

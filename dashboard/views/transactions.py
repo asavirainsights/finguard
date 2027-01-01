@@ -3,14 +3,16 @@ import streamlit as st
 import ui
 
 ui.page("Transaction monitoring", "Search transactions and see why the model flagged them")
-a, b, c, d = st.columns([2, 1.3, 1.3, 1.3])
+a, b = st.columns(2)
 text = a.text_input("Transaction or customer ID", placeholder="for example FG000123456 or C000100").strip()
 risk = b.multiselect("Risk category", ["High", "Medium", "Low"], default=["High"])
-source = c.selectbox("Source system", ["All", *data.SOURCES], format_func=lambda s: data.SOURCES.get(s, s))
-label = d.selectbox("Actual label", ["Any", "Fraud", "Legitimate"])
-e, f, g = st.columns([2, 1.3, 2.6])
-minimum = e.number_input("Minimum amount", min_value=0.0, value=0.0, step=100.0)
-period = f.selectbox("Period", ["All", "Unseen by the model", "Live drop only"])
+# Folded away, so the table stays visible on a narrow window where the filters are stacked.
+with st.expander("More filters"):
+    c, d, e, f = st.columns(4)
+    source = c.selectbox("Source system", ["All", *data.SOURCES], format_func=lambda s: data.SOURCES.get(s, s))
+    label = d.selectbox("Actual label", ["Any", "Fraud", "Legitimate"])
+    minimum = e.number_input("Minimum amount", min_value=0.0, value=0.0, step=100.0)
+    period = f.selectbox("Period", ["All", "Unseen by the model", "Live drop only"])
 
 where, params = ["f.amount >= ?"], [minimum]
 if text:

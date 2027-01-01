@@ -8,7 +8,7 @@ Double-click `start-dashboard.cmd`, or run:
 .\.venv\Scripts\python -m finguard dashboard
 ```
 
-Then open http://localhost:8501. Close the window to stop it.
+The browser opens http://localhost:8511 when it is ready. FinGuard always uses this address, so other Streamlit apps cannot be confused with it. Close the window to stop it.
 
 | Page | Use it to |
 |---|---|
@@ -27,6 +27,7 @@ Then open http://localhost:8501. Close the window to stop it.
 |---|---|
 | `finguard land` | Create landing files |
 | `finguard run [--drops N]` | Process waiting drops; safe to repeat after any failure |
+| `finguard inventory` | Print file counts and sizes of the lake tables |
 | `finguard status` | List runs and waiting drops |
 | `finguard train` | Compare models, register the best, rescore history |
 | `finguard optimize` | Benchmark layouts and apply the fastest |
