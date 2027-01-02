@@ -74,7 +74,7 @@ The demo uses the small [sample dataset](data/sample/README.md). To reproduce th
 .\.venv\Scripts\python -m pytest
 ```
 
-84 tests cover ingestion, transformations, duplicates, incremental loading, recovery, quality, models, SQL, the dashboard and optimisation.
+85 tests cover ingestion, transformations, duplicates, incremental loading, recovery, quality, models, SQL, the dashboard and optimisation.
 
 ## Documentation
 
