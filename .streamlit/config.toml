@@ -20,3 +20,6 @@ gatherUsageStats = false
 address = "localhost"   # not reachable from other machines on the network
 port = 8511
 headless = true
+
+[runner]
+magicEnabled = false

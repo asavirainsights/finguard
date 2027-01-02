@@ -42,7 +42,10 @@ with right:
 
 alerts = data.ops("SELECT drop_date AS 'Drop', source AS 'Source', message AS 'Alert' FROM quality_alerts ORDER BY drop_date DESC")
 st.subheader("Quality alerts")
-st.dataframe(alerts, hide_index=True, width="stretch") if len(alerts) else st.markdown("No checks are below their threshold.")
+if len(alerts):
+    st.dataframe(alerts, hide_index=True, width="stretch")
+else:
+    st.markdown("No checks are below their threshold.")
 st.subheader("Reconciliation of the latest run")
 recon = data.ops("SELECT check_name, expected, actual, passed FROM reconciliation WHERE run_id=(SELECT max(run_id) FROM reconciliation)")
 st.dataframe(pd.DataFrame({"Check": recon.check_name.map(ui.nice), "Expected": recon.expected, "Actual": recon.actual, "Result": recon.passed.map({1: "Passed", 0: "Failed"})}), hide_index=True, width="stretch",

@@ -79,3 +79,14 @@ def test_overview_period_changes_the_totals(app):
     page.segmented_control[0].set_value("30 days").run()
     assert not page.exception
     assert text(page) != everything
+
+
+def test_views_have_no_expressions_that_streamlit_would_print():
+    """Streamlit 'magic' prints the value of bare expressions such as `a() if x else b()`, which once put its own help text on a page."""
+    import ast
+    from pathlib import Path
+
+    for path in (Path(__file__).parents[1] / "dashboard").rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Expr):
+                assert isinstance(node.value, (ast.Call, ast.Constant)), f"{path.name}:{node.lineno}"

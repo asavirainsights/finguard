@@ -55,7 +55,7 @@ t = rows.iloc[picked]
 
 st.subheader(f"Transaction {t.transaction_id}")
 ui.tiles([("Fraud probability", ui.pct(t.probability), "Model prediction"), ("Risk score", f"{t.risk_score} / 100", f"{t.risk_category} risk"),
-          ("Actual label", t.label, "From the simulator, never shown to the model"), ("Amount", f"{t.amount:,.2f} {t.currency if t.currency != 'XXX' else ''}", f"{ui.nice(t.transaction_type)}, {t.status.lower()}")])
+          ("Actual label", t.label, "From the simulator, not used as a model input"), ("Amount", f"{t.amount:,.2f} {t.currency if t.currency != 'XXX' else ''}", f"{ui.nice(t.transaction_type)}, {t.status.lower()}")])
 left, right = st.columns(2)
 with left:
     st.markdown("**Why the model flagged it**")
